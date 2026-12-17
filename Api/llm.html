@@ -51,7 +51,11 @@ table{width:100%;border-collapse:collapse;text-align:left;table-layout:fixed}
 td,th{padding:11px 20px;border-top:1px solid #e5edf1;overflow-wrap:anywhere}
 th{font-size:13px;background:#f1f6f9;color:#415c71;font-weight:600}
 tbody tr:hover{background:#f7fbfb}
-th:first-child{width:17%}th:nth-child(3){width:24%}th:last-child{width:17%}
+#records th:first-child{width:calc(88px + 5%)}
+#records th:nth-child(3){width:14%}
+#records th:nth-child(4){width:21%}
+#records th:last-child{width:16%}
+#records td:nth-child(3){color:var(--teal);white-space:nowrap}
 td:first-child{color:#39556e}
 td:nth-child(2){font-weight:600}
 td a{font-size:13px;white-space:nowrap}
@@ -99,8 +103,9 @@ footer button{font-size:13px;min-height:34px}
  #records td{padding:0;border:0;align-self:center}
  #records td:first-child{grid-area:1/2;color:var(--dim);font-size:12px}
  #records td:nth-child(2){grid-area:1/1}
- #records td:nth-child(3){font-size:13px;color:var(--dim)}
- #records td:last-child{text-align:right}
+ #records td:nth-child(3){grid-area:2/2;text-align:right;font-size:13px}
+ #records td:nth-child(4){grid-area:2/1;font-size:13px;color:var(--dim)}
+ #records td:last-child{grid-area:3/1/4/3;font-size:13px}
  #nodes{padding:0 12px}
  article{display:block}
  h2{margin-top:4px}
@@ -138,7 +143,7 @@ footer button{font-size:13px;min-height:34px}
 </div>
 <div class="line status"><span id="count" role="status"></span><span id="hint"></span></div>
 <table id="records" aria-label="模型发布记录">
-<thead><tr><th>日期</th><th>模型或发布项</th><th>厂商或系列</th><th>来源</th></tr></thead>
+<thead><tr><th>日期</th><th>模型或发布项</th><th title="按北京时间计算，发布当天为第 0 天">距今</th><th>厂商或系列</th><th>来源</th></tr></thead>
 <tbody></tbody></table>
 <div id="nodes" hidden></div>
 <p id="empty" hidden>没有匹配的记录，请调整条件或清空筛选。</p>
@@ -189,14 +194,25 @@ function addNode(n){
  n.links.forEach((u,i)=>links.append(link(u,n.links.length>1?'原文 '+(i+1):'原文')));
  body.append(links);a.append(date,body);$('nodes').append(a)
 }
-function addRelease(r){
+// Compare UTC+8 calendar days, independent of the browser's time zone.
+const dayMs=86400000;
+function releaseAge(released,today){
+ const days=today-Date.parse(released)/dayMs;
+ return days<0 ? -days+' 天后' : days+' 天'
+}
+function addRelease(r,today){
  const row=$('records').tBodies[0].insertRow();
- for(const s of [r.released,r.name,r.vendor])row.insertCell().textContent=s;
+ for(const s of [r.released,r.name,releaseAge(r.released,today),r.vendor])row.insertCell().textContent=s;
  const a=link(r.directory,'厂商目录');
  if(a.tagName==='A')a.setAttribute('aria-label',r.vendor+' 厂商目录（新窗口）');row.insertCell().append(a)
 }
 const fold=s=>s.normalize('NFKC').toLowerCase().trim();
+let midnightRefresh;
 function render(){
+ clearTimeout(midnightRefresh);
+ const now=Date.now()+8*3600000;
+ const today=Math.floor(now/dayMs);
+ if(!nodes)midnightRefresh=setTimeout(render,dayMs-now%dayMs);
  const year=$('year').value,vendor=$('vendor').value,q=fold($('q').value),asc=$('order').value==='asc';
  const all=nodes?data.milestones:data.releases;
  const found=all.filter(r=>
@@ -207,10 +223,11 @@ function render(){
  found.sort((a,b)=>(asc?1:-1)*(date(a)-date(b))||a.ordinal-b.ordinal);
  $('listTab').setAttribute('aria-pressed',String(!nodes));$('nodeTab').setAttribute('aria-pressed',String(nodes));
  $('hint').textContent=data.meta.digest==='demo'?'模拟年表 · 不含真实模型或外部链接。':nodes?'按代表模型筛选厂商。月份或月段表示代表事件，不判定全球首创。':'链接指向厂商目录，不代表每条均有官方公告。';
+ if(!nodes)$('hint').textContent='距今按北京时间计算 · '+$('hint').textContent;
  $('count').textContent='匹配 '+found.length+' / '+all.length+' 条';
  $('records').hidden=nodes||!found.length;$('nodes').hidden=!nodes;
  $('empty').hidden=!!found.length;$('records').tBodies[0].replaceChildren();$('nodes').replaceChildren();
- found.slice(index*limit,(index+1)*limit).forEach(nodes?addNode:addRelease);
+ found.slice(index*limit,(index+1)*limit).forEach(nodes?addNode:r=>addRelease(r,today));
  document.querySelector('footer').hidden=found.length<=limit;
  $('page').textContent='第 '+(index+1)+' / '+Math.ceil(found.length/limit)+' 页';
  $('prev').disabled=index===0;$('next').disabled=(index+1)*limit>=found.length

@@ -20,12 +20,18 @@ with sync_playwright() as pw:
     p.click('#done')
     p.click('#apply')
     p.wait_for_selector('#charts [data-kind=upper]')
+    p.clock.set_fixed_time("2025-06-10T16:00:00Z")
     p.get_by_role("link",name="LLM 年表").click()
     p.wait_for_selector("#records tbody tr")
     assert "模拟数据" in p.inner_text("#snapshot") and p.locator("#records tbody tr").count()==5
     assert p.locator('a[href^="https://"]').count()==0
+    assert p.locator('#records tbody tr').first.locator('td').nth(2).inner_text()=='1 天'
+    p.set_viewport_size({'width':390,'height':860})
+    assert p.locator('#records tbody tr').first.locator('td').nth(2).is_visible()
+    assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
     p.select_option('#order','asc')
     assert p.locator('#records tbody td').first.inner_text()=='2024-10-10'
+    assert p.locator('#records tbody tr').first.locator('td').nth(2).inner_text()=='244 天'
     p.select_option('#year','2025')
     p.select_option('#vendor','模拟·青瓷实验室')
     p.fill('#q','纸鹤')
