@@ -1,0 +1,78 @@
+{
+  "games": [
+    {
+      "game_id": "demo-lamp",
+      "title": "模拟·灯塔农场"
+    }
+  ],
+  "studies": [
+    {
+      "game_id": "demo-lamp",
+      "title": "模拟·灯塔农场",
+      "source": "模拟月报",
+      "period": "2025-05-01",
+      "baseline": null,
+      "facts": "模拟区间中点为 52 万",
+      "observation": "同一模拟卡池跨越两个月。",
+      "limitation": "无法用月度合计计算单个卡池的收入。"
+    },
+    {
+      "game_id": "demo-lamp",
+      "title": "模拟·灯塔农场",
+      "source": "模拟月报",
+      "period": "2025-06-01",
+      "baseline": "2025-05-01",
+      "facts": "模拟区间中点从 52 万降至 49 万",
+      "observation": "同一模拟卡池跨越两个月。",
+      "limitation": "无法用月度合计计算单个卡池的收入。"
+    }
+  ],
+  "events": [
+    {
+      "game_id": "demo-lamp",
+      "banner_id": "sample",
+      "version": "演示版",
+      "phase": "上",
+      "category": "活动角色",
+      "featured": [
+        {
+          "name": "虚构·船灯",
+          "status": "模拟首发"
+        }
+      ],
+      "starts": "2025-05-29",
+      "ends": "2025-06-18",
+      "server": "模拟服",
+      "zone": "UTC",
+      "notice": "https://example.invalid/demo",
+      "timing": "只记日期",
+      "note": "模拟事件，无真实公告"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "demo-lamp",
+      "month": "2025-05",
+      "value": [
+        "range",
+        49,
+        55,
+        "49–55",
+        "模拟移动端 · 人民币万元",
+        ""
+      ]
+    },
+    {
+      "id": "demo-lamp",
+      "month": "2025-06",
+      "value": [
+        "range",
+        46,
+        52,
+        "46–52",
+        "模拟移动端 · 人民币万元",
+        ""
+      ]
+    }
+  ]
+}

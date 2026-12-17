@@ -1,0 +1,18 @@
+{
+  "batchKey": "demo-01",
+  "expectedRevision": 0,
+  "month": "2025-01",
+  "scope": {
+    "series": "虚构练习榜",
+    "region": "CN",
+    "platform": "iOS",
+    "currency": "CNY",
+    "method": "虚构样本原值",
+    "estimate": "no"
+  },
+  "issue": "虚构第01期",
+  "videoUrl": null,
+  "evidence": null,
+  "reason": null,
+  "csv": ""
+}

@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>月榜工作台 · MoonLedger</title>
+<style>
+body{font:16px/1.6 system-ui,sans-serif;background:#f4f6f4;color:#163732;max-width:1080px;margin:32px auto;padding:0 16px}
+h1,h2{margin:0}h2{font-size:1.15em}section{padding:20px;background:white;margin:16px 0;border:1px solid #d9e1dd;border-radius:12px}
+input,button,textarea{font:inherit;padding:7px;border:1px solid #abbeb6;border-radius:6px;margin:4px}
+button{background:#e7efea;cursor:pointer;color:inherit}button:hover{border-color:#276b59}.go{background:#15624d;color:white}
+textarea{width:100%;box-sizing:border-box;font:14px/1.5 monospace;margin:8px 0}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:20px}pre{overflow:auto;max-height:500px;font-size:14px}
+input{width:9em}input[type=file]{width:90%}small{color:#506b63}a{color:#11614a}
+@media(max-width:730px){.cols{display:block}}
+</style>
+<a href="/">← 回到趋势分析</a><h1>月榜工作台 <small>MoonLedger</small></h1>
+仅供本机使用 · 录入样例为虚构数据。公司构成仅反映同口径已收录游戏<br><small>amount 为默认分析金额，含有明确倍率的国服安卓估算。disclosed_amount 为原表小计，cn_android_estimate 为估算部分。逐款地区以 row_region 为准。overseas_aggregate 的外服双端已含在小计中，不再加总。cn_android_printed 为原表印刷估算，优先于倍率计算。估算方式或倍率变化时默认环比留空。partialMonths 为仅有回顾资料的缺档月，不提供整月总额、排名和环比。</small>
+<section>
+<h2>01　录入一份完整月榜</h2>
+<p>选择样例只会填入下方内容。逐月点击导入，或直接导入三个月的虚构数据。</p>
+<button onclick="loadSample('01')">虚构 1 月</button><button onclick="loadSample('02')">虚构 2 月</button>
+<button onclick="loadSample('03')">虚构 3 月</button><button onclick="demo()">导入三个月虚构样例</button>
+<div class="cols">
+<label>批次与口径 · JSON<textarea id="meta" rows="19"></textarea></label>
+<div><label>月榜 · UTF-8 CSV<textarea id="csv" rows="11"></textarea></label>
+<input type="file" accept=".csv" onchange="readCsv(this)">
+<small>也可粘贴。listed 填原币基本单位，unlisted 未上榜和 missing 缺失都留空金额。未知字段用 unknown，未知币种用 XXX。修订需沿用批次和口径，填当前版本及 reason，本月整表替换。</small></div>
+</div>
+<button class="go" onclick="submitSheet()">导入当前月榜</button> <a href="/samples/template" download="template.csv">下载空模板</a>
+</section>
+<section id="ranking"><h2>02　查询与导出</h2>
+<button onclick="request('/api/scopes')">口径列表</button><button onclick="request('/api/games')">游戏与别名</button>
+<button onclick="request('/api/history')">修订历史</button>
+<label>修订 ID<input id="rid" type="number" min="1"></label><button onclick="restoreSheet()">载入旧稿供核对</button>
+<p><label>口径 ID<input id="scope" type="number" min="1" value="1"></label>
+<label>快照 asOf<input id="asof" type="number" min="1" placeholder="默认最新"></label></p>
+<label>月份<input id="month" type="month" value="2025-02"></label>
+<button class="go" onclick="report(false)">查月榜</button><button onclick="report(false,true)">导出月榜</button><br>
+<label>游戏 ID<input id="game" value="paper"></label>
+<label>从<input id="start" type="month" value="2025-01"></label>
+<label>到<input id="end" type="month" value="2025-03"></label>
+<button class="go" onclick="report(true)">查趋势</button><button onclick="report(true,true)">导出趋势</button>
+<p><button id="company" onclick="companyMonth()">查公司产品构成</button> <small>限已导入的月榜批次，以同一口径下已收录且有公司归属的产品为分母。不得外推公司全线收入或战略。图表专用样例不进入此汇总。</small></p>
+</section>
+<section aria-live="polite"><h2 id="status">API 响应</h2><pre id="out">导入后会自动填入口径 ID。</pre></section>
+<script>
+const el=id=>document.getElementById(id), val=id=>el(id).value;
+const show=(status,body)=>{el('status').textContent=status;el('out').textContent=body};
+async function request(url,options) {
+ const result=await fetch(url,options), text=await result.text();
+ show(result.status+'  '+url,text);
+ if(!result.ok)throw Error(text || String(result.status));
+ const obj=JSON.parse(text);
+ if(url==='/api/import')el('scope').value=obj.scopeId;
+ return obj
+}
+function fill({csv,...metadata}){
+ el('meta').value=JSON.stringify(metadata,null,2); el('csv').value=csv
+}
+async function loadSample(m) {
+ const csv=await (await fetch('/samples/'+m)).text();
+ fill({batchKey:'demo-'+m,expectedRevision:0,month:'2025-'+m,
+ scope:{series:'虚构练习榜',region:'CN',platform:'iOS',currency:'CNY',method:'虚构样本原值',estimate:'no'},
+ issue:'虚构第'+m+'期',videoUrl:null,evidence:null,reason:null,csv});
+}
+async function readCsv(input){if(input.files.length)el('csv').value=await input.files[0].text()}
+async function submitSheet(){
+ const sheet={...JSON.parse(val('meta')),csv:val('csv')};
+ return request('/api/import',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(sheet)})
+}
+async function demo(){
+ const receipts=[];
+ for(const m of ['01','02','03']){await loadSample(m);receipts.push(await submitSheet())}
+ show('三批处理完成',JSON.stringify(receipts,null,2))
+}
+async function restoreSheet(){
+ fill(await request('/api/revisions/'+encodeURIComponent(val('rid'))));
+ show('已载入历史原稿','请核对最新 rev 并填写 expectedRevision 和修订原因。')
+}
+async function companyMonth(){
+ const query=new URLSearchParams({scopeId:val('scope'),month:val('month')});
+ if(val('asof'))query.set('asOf',val('asof'));
+ const data=await request('/api/company-month?'+query);
+ show('公司产品构成 · 仅限同口径已覆盖游戏',JSON.stringify(data,null,2));
+}
+function report(trend,save){
+ const query=new URLSearchParams({scopeId:val('scope'),...(trend?{game:val('game'),from:val('start'),to:val('end')}:{month:val('month')})});
+ if(val('asof'))query.set('asOf',val('asof'));
+ const url='/api/'+(trend?'trend':'ranking')+'?'+query;
+ if(save)location.href=url+'&format=csv'; else request(url)
+}
+window.onunhandledrejection=e=>{show('操作未完成',String(e.reason));e.preventDefault()};
+loadSample('01')
+if(location.hash==='#ranking'){
+ el('month').value='2025-02';
+ el('ranking').scrollIntoView();
+}
+</script></html>

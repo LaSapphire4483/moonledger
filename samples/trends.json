@@ -1,0 +1,310 @@
+[
+  {
+    "month": "2025-01",
+    "source": "模拟月报",
+    "game": "模拟·灯塔农场",
+    "kind": "range",
+    "low": 25,
+    "high": 31,
+    "scope": "模拟移动端 · 人民币万元",
+    "reason": "虚构数据，仅供演示",
+    "raw": "25–31",
+    "evidence": [
+      {
+        "example": true,
+        "entry": 1,
+        "display": "25–31"
+      }
+    ],
+    "url": "",
+    "stamp": "模拟月报第1期",
+    "rank": "",
+    "company": ""
+  },
+  {
+    "month": "2025-02",
+    "source": "模拟月报",
+    "game": "模拟·灯塔农场",
+    "kind": "range",
+    "low": 33,
+    "high": 39,
+    "scope": "模拟移动端 · 人民币万元",
+    "reason": "虚构数据，仅供演示",
+    "raw": "33–39",
+    "evidence": [
+      {
+        "example": true,
+        "entry": 2,
+        "display": "33–39"
+      }
+    ],
+    "url": "",
+    "stamp": "模拟月报第2期",
+    "rank": "",
+    "company": ""
+  },
+  {
+    "month": "2025-03",
+    "source": "模拟月报",
+    "game": "模拟·灯塔农场",
+    "kind": "range",
+    "low": 29,
+    "high": 35,
+    "scope": "模拟移动端 · 人民币万元",
+    "reason": "虚构数据，仅供演示",
+    "raw": "29–35",
+    "evidence": [
+      {
+        "example": true,
+        "entry": 3,
+        "display": "29–35"
+      }
+    ],
+    "url": "",
+    "stamp": "模拟月报第3期",
+    "rank": "",
+    "company": ""
+  },
+  {
+    "month": "2025-04",
+    "source": "模拟月报",
+    "game": "模拟·灯塔农场",
+    "kind": "range",
+    "low": 44,
+    "high": 50,
+    "scope": "模拟移动端 · 人民币万元",
+    "reason": "虚构数据，仅供演示",
+    "raw": "44–50",
+    "evidence": [
+      {
+        "example": true,
+        "entry": 4,
+        "display": "44–50"
+      }
+    ],
+    "url": "",
+    "stamp": "模拟月报第4期",
+    "rank": "",
+    "company": ""
+  },
+  {
+    "month": "2025-05",
+    "source": "模拟月报",
+    "game": "模拟·灯塔农场",
+    "kind": "range",
+    "low": 49,
+    "high": 55,
+    "scope": "模拟移动端 · 人民币万元",
+    "reason": "虚构数据，仅供演示",
+    "raw": "49–55",
+    "evidence": [
+      {
+        "example": true,
+        "entry": 5,
+        "display": "49–55"
+      }
+    ],
+    "url": "",
+    "stamp": "模拟月报第5期",
+    "rank": "",
+    "company": ""
+  },
+  {
+    "month": "2025-06",
+    "source": "模拟月报",
+    "game": "模拟·灯塔农场",
+    "kind": "range",
+    "low": 46,
+    "high": 52,
+    "scope": "模拟移动端 · 人民币万元",
+    "reason": "虚构数据，仅供演示",
+    "raw": "46–52",
+    "evidence": [
+      {
+        "example": true,
+        "entry": 6,
+        "display": "46–52"
+      }
+    ],
+    "url": "",
+    "stamp": "模拟月报第6期",
+    "rank": "",
+    "company": ""
+  },
+  {
+    "month": "2025-01",
+    "source": "模拟月报",
+    "game": "模拟·月光航邮",
+    "kind": "point",
+    "low": 22,
+    "high": null,
+    "scope": "模拟移动端 · 人民币万元",
+    "reason": "虚构数据，仅供演示",
+    "raw": "22",
+    "evidence": [
+      {
+        "example": true,
+        "entry": 7,
+        "display": "22"
+      }
+    ],
+    "url": "",
+    "stamp": "模拟月报第1期",
+    "rank": "",
+    "company": ""
+  },
+  {
+    "month": "2025-02",
+    "source": "模拟月报",
+    "game": "模拟·月光航邮",
+    "kind": "point",
+    "low": 26,
+    "high": null,
+    "scope": "模拟移动端 · 人民币万元",
+    "reason": "虚构数据，仅供演示",
+    "raw": "26",
+    "evidence": [
+      {
+        "example": true,
+        "entry": 8,
+        "display": "26"
+      }
+    ],
+    "url": "",
+    "stamp": "模拟月报第2期",
+    "rank": "",
+    "company": ""
+  },
+  {
+    "month": "2025-04",
+    "source": "模拟月报",
+    "game": "模拟·月光航邮",
+    "kind": "point",
+    "low": 31,
+    "high": null,
+    "scope": "模拟移动端 · 人民币万元",
+    "reason": "虚构数据，仅供演示",
+    "raw": "31",
+    "evidence": [
+      {
+        "example": true,
+        "entry": 9,
+        "display": "31"
+      }
+    ],
+    "url": "",
+    "stamp": "模拟月报第4期",
+    "rank": "",
+    "company": ""
+  },
+  {
+    "month": "2025-05",
+    "source": "模拟月报",
+    "game": "模拟·月光航邮",
+    "kind": "point",
+    "low": 43,
+    "high": null,
+    "scope": "模拟移动端 · 人民币万元",
+    "reason": "虚构数据，仅供演示",
+    "raw": "43",
+    "evidence": [
+      {
+        "example": true,
+        "entry": 10,
+        "display": "43"
+      }
+    ],
+    "url": "",
+    "stamp": "模拟月报第5期",
+    "rank": "",
+    "company": ""
+  },
+  {
+    "month": "2025-06",
+    "source": "模拟月报",
+    "game": "模拟·月光航邮",
+    "kind": "point",
+    "low": 38,
+    "high": null,
+    "scope": "模拟移动端 · 人民币万元",
+    "reason": "虚构数据，仅供演示",
+    "raw": "38",
+    "evidence": [
+      {
+        "example": true,
+        "entry": 11,
+        "display": "38"
+      }
+    ],
+    "url": "",
+    "stamp": "模拟月报第6期",
+    "rank": "",
+    "company": ""
+  },
+  {
+    "month": "2025-04",
+    "source": "模拟月报",
+    "game": "模拟·云间乐园",
+    "kind": "upper",
+    "low": null,
+    "high": 35,
+    "scope": "模拟移动端 · 人民币万元",
+    "reason": "虚构数据，仅供演示",
+    "raw": "35",
+    "evidence": [
+      {
+        "example": true,
+        "entry": 12,
+        "display": "35"
+      }
+    ],
+    "url": "",
+    "stamp": "模拟月报第4期",
+    "rank": "",
+    "company": ""
+  },
+  {
+    "month": "2025-05",
+    "source": "模拟月报",
+    "game": "模拟·云间乐园",
+    "kind": "upper",
+    "low": null,
+    "high": 38,
+    "scope": "模拟移动端 · 人民币万元",
+    "reason": "虚构数据，仅供演示",
+    "raw": "38",
+    "evidence": [
+      {
+        "example": true,
+        "entry": 13,
+        "display": "38"
+      }
+    ],
+    "url": "",
+    "stamp": "模拟月报第5期",
+    "rank": "",
+    "company": ""
+  },
+  {
+    "month": "2025-06",
+    "source": "模拟月报",
+    "game": "模拟·云间乐园",
+    "kind": "upper",
+    "low": null,
+    "high": 42,
+    "scope": "模拟移动端 · 人民币万元",
+    "reason": "虚构数据，仅供演示",
+    "raw": "42",
+    "evidence": [
+      {
+        "example": true,
+        "entry": 14,
+        "display": "42"
+      }
+    ],
+    "url": "",
+    "stamp": "模拟月报第6期",
+    "rank": "",
+    "company": ""
+  }
+]

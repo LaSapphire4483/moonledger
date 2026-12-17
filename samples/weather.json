@@ -1,0 +1,12 @@
+{
+  "dataset": "weather-demo",
+  "metric": "月平均气温",
+  "unit": "℃",
+  "grain": "month",
+  "source": "虚构气象站样例",
+  "points": [
+    {"entity":"station-a","period":"2025-01","value":10},
+    {"entity":"station-a","period":"2025-02","value":12.5},
+    {"entity":"station-a","period":"2025-04","value":13}
+  ]
+}

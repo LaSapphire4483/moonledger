@@ -1,0 +1,103 @@
+{
+  "meta": {
+    "snapshot": "2025-06-30",
+    "broad_through": "2025-06-30",
+    "filename": "模拟模型年表",
+    "digest": "demo",
+    "broad_url": "https://example.invalid/summary",
+    "directory_url": "https://example.invalid/directory",
+    "example_url": "https://example.invalid/note",
+    "notes": [
+      "所有日期、模型、厂商和年度统计均为模拟数据。"
+    ]
+  },
+  "releases": [
+    {
+      "ordinal": 1,
+      "released": "2025-06-10",
+      "name": "模拟·纸鹤 S",
+      "vendor": "模拟·青瓷实验室",
+      "directory": "https://example.invalid/a"
+    },
+    {
+      "ordinal": 2,
+      "released": "2025-04-16",
+      "name": "模拟·榛果 2",
+      "vendor": "模拟·林野研究社",
+      "directory": "https://example.invalid/b"
+    },
+    {
+      "ordinal": 3,
+      "released": "2025-02-18",
+      "name": "模拟·纸鹤 1.1",
+      "vendor": "模拟·青瓷实验室",
+      "directory": "https://example.invalid/a"
+    },
+    {
+      "ordinal": 4,
+      "released": "2024-12-10",
+      "name": "模拟·榛果 1",
+      "vendor": "模拟·林野研究社",
+      "directory": "https://example.invalid/b"
+    },
+    {
+      "ordinal": 5,
+      "released": "2024-10-10",
+      "name": "模拟·纸鹤 1",
+      "vendor": "模拟·青瓷实验室",
+      "directory": "https://example.invalid/a"
+    }
+  ],
+  "milestones": [
+    {
+      "ordinal": 1,
+      "period": "2024.10",
+      "yr": 2024,
+      "first_month": 10,
+      "last_month": 10,
+      "title": "模拟节点 · 初版",
+      "models": "模拟·纸鹤 1",
+      "note": "演示月份精度。",
+      "vendors": [
+        "模拟·青瓷实验室"
+      ],
+      "links": [
+        "https://example.invalid/first"
+      ]
+    },
+    {
+      "ordinal": 2,
+      "period": "2025.02–04",
+      "yr": 2025,
+      "first_month": 2,
+      "last_month": 4,
+      "title": "模拟节点 · 版本迭代",
+      "models": "模拟·纸鹤 1.1 / 模拟·榛果 2",
+      "note": "仅记录月段，未指定具体日。",
+      "vendors": [
+        "模拟·青瓷实验室",
+        "模拟·林野研究社"
+      ],
+      "links": [
+        "https://example.invalid/second",
+        "https://example.invalid/third"
+      ]
+    }
+  ],
+  "annual": [
+    {
+      "yr": 2024,
+      "broad": null,
+      "open_weights": null,
+      "selected": 2,
+      "milestones": 1
+    },
+    {
+      "yr": 2025,
+      "broad": 9,
+      "open_weights": 4,
+      "selected": 3,
+      "milestones": 1
+    }
+  ]
+}

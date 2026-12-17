@@ -1,0 +1,87 @@
+# MoonLedger
+
+本地运行的时间序列数据库与可视化工具。游戏月榜用来观察同一统计口径下的变化，LLM 年表用来查阅发布记录与重要节点。后端使用 C#、ASP.NET Core 10、PostgreSQL 17 和 Npgsql，浏览器界面使用原生 HTML、JavaScript 与 SVG。
+
+**本仓库只提供源码和模拟数据。** 首次启动无需第三方榜单或模型清单。没有线上服务。API 提供写入能力，只监听本机，不含用户认证，请勿直接暴露到公网。
+
+## Windows 快速体验
+
+1. 安装 .NET 10 SDK 和 Docker Desktop。启用 WSL 2 和 Linux 容器，打开 Docker Desktop 并等待引擎就绪。
+2. 在本目录打开 PowerShell。第一次运行需要联网下载 NuGet 依赖和 PostgreSQL 镜像。
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\start.ps1
+```
+
+3. 打开 [本机首页](http://127.0.0.1:5187/)。首页可以比较最多四款游戏。点选月份、悬停或用方向键看读数，展开证据并按筛选结果导出 CSV。
+4. 试试「模拟·月光航邮」缺少 3 月的情况。浅色虚线连接已有节点，3 月仍为空。区间使用算术中点，保留上下界。只给最高值的记录用菱形标识，不与单值混算。不同来源、口径及未解决冲突不会跨接或计算环比。
+5. 顶栏的 [LLM 年表](http://127.0.0.1:5187/llm) 可按年、厂商、名称和日期查询。月段保留原精度。不同目录的年度统计不可相加，开放权重属于对应总数的一部分。
+6. [数据工作台](http://127.0.0.1:5187/console) 的「导入三个月虚构样例」可测试录入、月榜和修订历史。工作台批次与首页预置图表示例分开存储。先导入批次再查月榜或公司产品构成。公司占比仅以已覆盖、同口径、有归属的记录为准。
+
+按 Ctrl+C 停止应用。下列命令分开使用。
+
+```powershell
+# 停止数据库，保留卷
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\start.ps1 -StopDb
+# 重放模拟数据后退出
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\start.ps1 -Replay
+# 在临时 schema 运行集成测试
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\start.ps1 -Test
+```
+
+启动脚本在本目录生成私有的 `.moon-local.json`，其中包含 Compose 项目名和随机密码。该配置与数据库卷配套，请安全备份，不要上传或粘贴到 issue。数据库仅绑定 127.0.0.1:55487。切换独立副本前，先关闭应用并执行旧副本的 `-StopDb`。
+
+## 用自己的资料
+
+使用新的独立目录和空数据库。请先确认有权使用所导入的材料。数据文件、下载结果、截图、证据和备份都放在仓库外。不要复制其他项目的数据库配置。演示库与自用库分开。
+
+```powershell
+# 自用库每次启动都带 -Empty，跳过样例，不会清空现有记录
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\start.ps1 -Empty
+```
+
+### 月榜 CSV
+
+1. 工作台选取 UTF-8 CSV，参考 [空模板](samples/template.csv) 和 [请求元数据](samples/batch.json)。替换样例的批次 ID、月份、来源、地区、平台、币种、统计方法、估算状态、期次及可选证据。每个批次提交完整月榜。
+2. 游戏 ID 保持稳定。状态 `listed` 使用原币基本单位的十进制金额，明确零可写 0。未上榜 `unlisted` 和缺失 `missing` 金额留空。工作台保留原币；趋势页对已知口径的人民币金额以万元展示。
+3. 点「导入当前月榜」，记录返回的 scopeId 和 revision。重复提交相同内容不重复计数。修订时沿用 batchKey、月份和口径，填写最新 expectedRevision 与 reason。按修订 ID 可回查。回到首页刷新并选择导入的名称与月份。
+4. 程序调用可用 `POST /api/import`，请求体为上述 JSON 加上 CSV 文本字段 `csv`。相关查询包括 `/api/scopes`、`/api/history`、`/api/ranking`、`/api/trend`、`/api/company-month`。另有[通用时间序列示例](SERIES.md)。
+
+### 年表快照
+
+在仓库外准备与 [模拟 JSON](samples/models.json) 相同结构的本地文件。四个部分分别保存元数据、日精度发布、月精度节点和年度汇总。使用自己的来源说明、文件名和摘要，替换模拟链接为可信的 HTTPS 链接。厂商目录链接不代表逐项官方公告。按 ordinal 排列发布和节点，按年份升序排列年度数据。样例中使用保留域名 `.invalid` 演示无外链状态。
+
+```powershell
+# 在未载入模拟年表的独立库执行一次，然后用 -Empty 启动
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\start.ps1 -LlmFile 'C:\MyData\models.json'
+```
+
+年表按一份完整快照加载。相同内容可重放，完整回读不一致时事务回滚。当前没有合并多个快照或自动抓取功能。只读接口为 `GET /api/llm`。
+
+## 开发与验证
+
+已有独立 PostgreSQL 时，将环境变量 `LEDGER_DB` 设置为本机 Npgsql 连接串。账户需要在该库创建 schema 的权限。不要将连接串写进源码。下列命令适用于演示库。自用库启动时去掉 `-- --archive`，单独导入年表使用 `-- --llm-file <路径>`。
+
+```sh
+dotnet restore Tests --locked-mode
+dotnet build Tests --no-restore
+dotnet run --project Tests --no-build
+dotnet run --project Api --no-build -- --archive
+```
+
+可选的浏览器回归需要 Python、Playwright 和 Chromium。在另一个终端运行以下命令，最后一项会向演示库写入模拟月榜。
+
+```sh
+python -m pip install playwright
+python -m playwright install chromium
+python Tests/demo_browser.py
+python Tests/browser.py
+```
+
+## 持续维护方向
+
+现有功能支持按月手工追加、证据回查、修订留痕、趋势和年表检索。后续希望完善增量校验、快照版本管理和适用于更多指标的可复用图表。独立只读部署是可选的未来方向，需要另行设计访问控制和可公开的数据集。本仓库没有配置线上发布。
+
+## 许可与资料边界
+
+项目自有源码、文档及模拟数据采用 [MIT](LICENSE)。参阅[第三方组件说明](THIRD_PARTY.md)。发布软件不授予任何第三方榜单、卡池资料、模型目录、图片、商标或其他导入内容的使用和再分发权。
