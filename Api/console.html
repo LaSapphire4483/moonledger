@@ -11,7 +11,7 @@ textarea{width:100%;box-sizing:border-box;font:14px/1.5 monospace;margin:8px 0}
 input{width:9em}input[type=file]{width:90%}small{color:#506b63}a{color:#11614a}
 @media(max-width:730px){.cols{display:block}}
 </style>
-<a href="/">← 回到趋势分析</a><h1>月榜工作台 <small>MoonLedger</small></h1>
+<a href="/">← 回到趋势分析</a> <a href="/pulls">抽卡账本</a> <a href="/backups">备份与恢复</a> <strong data-profile></strong><h1>月榜工作台 <small>MoonLedger</small></h1>
 仅供本机使用 · 录入样例为虚构数据。公司构成仅反映同口径已收录游戏<br><small>amount 为默认分析金额，含有明确倍率的国服安卓估算。disclosed_amount 为原表小计，cn_android_estimate 为估算部分。逐款地区以 row_region 为准。overseas_aggregate 的外服双端已含在小计中，不再加总。cn_android_printed 为原表印刷估算，优先于倍率计算。估算方式或倍率变化时默认环比留空。partialMonths 为仅有回顾资料的缺档月，不提供整月总额、排名和环比。</small>
 <section>
 <h2>01　录入一份完整月榜</h2>
@@ -118,3 +118,5 @@ if(location.hash==='#ranking'){
  el('ranking').scrollIntoView();
 }
 </script></html>
+
+<script src="/profile.js"></script>

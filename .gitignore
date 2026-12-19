@@ -45,3 +45,6 @@
 *.pfx
 *.local.*
 __pycache__/
+
+# Sensitive logical snapshots
+*.mlbk

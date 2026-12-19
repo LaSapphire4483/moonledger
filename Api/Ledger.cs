@@ -19,11 +19,7 @@ static partial class Ledger
         await using var cmd = Sql(connection, $"""
             select pg_advisory_xact_lock(74310431);
             create schema if not exists "{schema}";
-            {Program.Asset("schema.sql")}
-            {Program.Asset("series.sql")}
-            {Program.Asset("analysis.sql")}
-            {Program.Asset("banners.sql")}
-            {Program.Asset("llm.sql")}
+            {LocalData.Definitions}
             """);
         await cmd.ExecuteNonQueryAsync();
         await tx.CommitAsync();

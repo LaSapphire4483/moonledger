@@ -287,7 +287,7 @@ aside footer a{display:block;margin-top:4px;width:fit-content}
 <body>
 <header><div class="wrap line">
 <div class="brand row"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><path fill="#79ddc1" d="M21 2A14 14 0 1 0 30 21 13 13 0 0 1 21 2Z"/><path fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M9 20l6-7 5 3 8-10m-6 0h6v6"/></svg>MoonLedger<b>3.6</b></div>
-<nav class="row"><a href="/" aria-current="page">趋势分析</a><a href="/llm">LLM 年表</a><a href="/console#ranking">月榜与公司</a><a href="/console">数据工作台 ↗</a><span class="local">本地运行</span></nav>
+<nav class="row"><a href="/" aria-current="page">趋势分析</a><a href="/llm">LLM 年表</a><a href="/console#ranking">月榜与公司</a><a href="/console">数据工作台 ↗</a><a href="/pulls">抽卡账本</a> <a href="/backups">备份与恢复</a> <strong data-profile></strong></nav>
 </div></header>
 <main class="wrap">
 <div class="intro line"><div><h1>游戏流水趋势</h1><p class="muted">人民币万元 · 标有「模拟」的系列均为演示数据</p></div>
@@ -823,5 +823,6 @@ $('save').onclick=()=>{
  }catch(e){status('读取本地数据失败，请检查服务后刷新。'+e.message,true)}
 })();
 </script>
+<script src="/profile.js"></script>
 </body>
 </html>
