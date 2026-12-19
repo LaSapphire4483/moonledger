@@ -109,3 +109,12 @@ select revision_id,game,alias,state,amount as disclosed_amount,cn_ios,cn_android
             else amount+coalesce(cn_android_printed,cn_ios*cn_android_multiplier) end as amount,
        cn_android_printed,region_basis,overseas_ios,overseas_android
 from observations;
+
+-- Competing sheets are source evidence only. Never union these into reporting_values.
+create table if not exists import_conflicts (
+    id bigint generated always as identity primary key,
+    baseline_id bigint not null references revisions(id),
+    incoming jsonb not null,
+    received_at timestamptz not null default clock_timestamp()
+);
+create index if not exists import_conflicts_baseline on import_conflicts(baseline_id);

@@ -22,6 +22,7 @@ partial class ApiTests
             await Run(client);
             await AnalysisChecks(server,client);
             await LlmChecks(server,client);
+            await BatchChecks(server,client);
             await server.StopAsync();
         }
         finally

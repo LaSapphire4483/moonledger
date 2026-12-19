@@ -29,7 +29,7 @@ static partial class Ledger
         await tx.CommitAsync();
     }
 
-    public static async Task<Receipt> Import(NpgsqlDataSource db, Sheet sheet)
+    public static async Task<Receipt> Import(NpgsqlDataSource db, Sheet sheet, bool replayHistory = false)
     {
         var rows = Input.Parse(sheet);
         sheet = sheet with { Csv = sheet.Csv.TrimStart('\uFEFF').ReplaceLineEndings("\n").TrimEnd('\n') };
@@ -51,6 +51,57 @@ static partial class Ledger
             """,s.Series,s.Region,s.Platform,s.Currency,s.Method,s.Estimate);
         var scopeId = (int)(await scope.ExecuteScalarAsync())!;
         var month = Input.Month(sheet.Month);
+        // Read the occupied slot under the existing writer lock, before changing any games.
+        await using var slot = Sql(c,"""
+            select b.batch_key,r.id,r.rev,(r.payload-'expectedRevision')=($3::jsonb-'expectedRevision')
+            from batches b join revisions r using(batch_key)
+            where b.scope_id=$1 and b.month=$2 order by r.rev desc limit 1
+            """,scopeId,month,payload);
+        int revision = 0;
+        long activeId = 0;
+        string? owner = null;
+        await using (var r = await slot.ExecuteReaderAsync())
+        {
+            if (await r.ReadAsync())
+            {
+                owner = r.GetString(0);
+                activeId = r.GetInt64(1);
+                revision = r.GetInt32(2);
+                if (r.GetBoolean(3)) return new(activeId,scopeId,revision,false,rows.Count);
+            }
+        }
+        if (owner != null && (owner != sheet.BatchKey || sheet.ExpectedRevision != revision))
+        {
+            // A historical retry must never restore a superseded version.
+            await using var old = Sql(c,"""
+                select id,rev from revisions where batch_key=$1 and payload=$2::jsonb
+                order by rev desc limit 1
+                """,owner,payload);
+            await using (var previous = await old.ExecuteReaderAsync())
+            {
+                if (await previous.ReadAsync())
+                {
+                    if (replayHistory)
+                        return new(previous.GetInt64(0),scopeId,previous.GetInt32(1),false,rows.Count);
+                    throw new InputError($"版本冲突，当前版本为 {revision}。请先核对历史。",409);
+                }
+            }
+            // Keep the competing source without promoting it to a reporting revision.
+            // The writer lock also serializes deduplication of large CSV payloads.
+            await using var conflict = Sql(c,"""
+                with existing as (
+                    select x.id from import_conflicts x join revisions r on r.id=x.baseline_id
+                    where r.batch_key=$1 and x.incoming=$2::jsonb
+                ), added as (
+                    insert into import_conflicts(baseline_id,incoming)
+                    select $3,$2::jsonb where not exists(select from existing) returning id
+                )
+                select id from existing union all select id from added
+                """,owner,payload,activeId);
+            var conflictId = (long)(await conflict.ExecuteScalarAsync())!;
+            await tx.CommitAsync();
+            throw new InputError($"来源或版本冲突，保留批次 {owner} 的第 {revision} 版。来稿见冲突 #{conflictId}。",409,conflictId);
+        }
         await using var insertBatch = Sql(c,"""
             insert into batches(batch_key,scope_id,month) values($1,$2,$3) on conflict do nothing
             """,sheet.BatchKey,scopeId,month);
@@ -61,20 +112,6 @@ static partial class Ledger
         if (!(bool)(await batch.ExecuteScalarAsync())!)
             throw new InputError("批次已绑定其他口径或月份，或本口径该月已有其他批次。请查看批次历史。",409);
 
-        await using var current = Sql(c,"""
-            select id,rev,(payload-'expectedRevision')=($2::jsonb-'expectedRevision')
-            from revisions where batch_key=$1 order by rev desc limit 1
-            """,sheet.BatchKey,payload);
-        int revision = 0;
-        await using (var r = await current.ExecuteReaderAsync())
-        {
-            if (await r.ReadAsync())
-            {
-                revision = r.GetInt32(1);
-                if (r.GetBoolean(2))
-                    return new(r.GetInt64(0),scopeId,revision,false,rows.Count); // dispose rolls back no-op
-            }
-        }
         if (sheet.ExpectedRevision != revision)
             throw new InputError($"版本冲突，当前版本为 {revision}。请先核对历史。",409);
         if (revision > 0 && sheet.Reason == null) throw new InputError("修订必须填写 reason。");
@@ -161,7 +198,8 @@ static partial class Ledger
     public const string History = """
         select coalesce(json_agg(x order by id desc),'[]')::text from (
           select r.id,r.batch_key,b.scope_id,to_char(b.month,'YYYY-MM') as month,r.rev,r.issue,
-                 r.video_url,r.evidence,r.reason,r.created_at
+                 r.video_url,r.evidence,r.reason,r.created_at,
+                 array(select x.id from import_conflicts x where x.baseline_id=r.id order by x.id) conflict_ids
           from revisions r join batches b using(batch_key) where $1='' or r.batch_key=$1
         ) x
         """;
