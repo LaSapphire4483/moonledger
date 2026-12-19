@@ -84,30 +84,38 @@ python Tests/browser.py
 
 ## 模型发布日期对照表
 
-以下 20 行按 2026 年 12 月 18 日计算，发布当天为第 0 天。日期沿用 12 月 16 日年表的收录口径，可能指公布、预览或上线。同日部分型号合并展示。此表仅供查阅，不会导入演示数据库。
+以下 28 行按 2026 年 12 月 19 日计算，发布当天为第 0 天。原有记录沿用 12 月 16 日年表的收录口径，日期可能指公布、预览或上线。新增记录采用厂商注明的首次公开发布日，并标注预览或受限开放情况。同日部分型号合并展示。此表仅供查阅，不会导入演示数据库。
 
-| 模型 | 发布日期 | 截至 2026-12-18 已发布 |
+| 模型 | 发布日期 | 截至 2026-12-19 已发布 |
 | --- | --- | ---: |
-| DeepSeek V4.1 Flash 1214 | 2026-12-14 | 4 天 |
-| GPT-6.3 Astra | 2026-12-11 | 7 天 |
-| MiniMax M4 | 2026-12-03 | 15 天 |
-| GLM-5.4 | 2026-11-23 | 25 天 |
-| Gemini 4 Neon | 2026-11-18 | 30 天 |
-| GPT-6.2 Astra / Sol | 2026-11-17 | 31 天 |
-| Qwen4-Max | 2026-11-16 | 32 天 |
-| Gemini 4 Hydrogen | 2026-11-12 | 36 天 |
-| Claude Fable 5.2 / Mythos 5.2 | 2026-11-09 | 39 天 |
-| Gemini 4 Carbon | 2026-10-28 | 51 天 |
-| GPT-6.1 Terra | 2026-10-26 | 53 天 |
-| Kimi K3.1 Pro | 2026-10-23 | 56 天 |
-| GPT-6.1 Sol | 2026-09-29 | 80 天 |
-| Claude Sonnet 5.5 | 2026-09-28 | 81 天 |
-| GPT-6 Sol / Luna | 2026-09-22 | 87 天 |
-| Claude Opus 5.5 | 2026-09-22 | 87 天 |
-| GPT-6 Astra | 2026-09-03 | 106 天 |
-| Claude Fable 5.1 | 2026-09-01 | 108 天 |
-| Claude Opus 5 | 2026-07-24 | 147 天 |
-| Claude Fable 5 | 2026-06-09 | 192 天 |
+| [GPT-Live-1.2](https://openai.com/index/introducing-gpt-live-1-2/) | 2026-12-18 | 1 天 |
+| [Gemini Helium](https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium/) | 2026-12-18 | 1 天 |
+| [Muse Glimmer 1.5](https://research.meta.ai/blog/muse-glimmer-1-5) | 2026-12-18 | 1 天 |
+| [Mistral 5 Nano](https://mistral.ai/news/mistral-5/)（公开预览） | 2026-12-17 | 2 天 |
+| [Mistral 5 Flash](https://mistral.ai/news/mistral-5/)（公开预览） | 2026-12-17 | 2 天 |
+| [Gemini Live 1](https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-live-duplex-1/) | 2026-12-16 | 3 天 |
+| [Gemini Live Duplex 1](https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-live-duplex-1/)（通过 v1beta API 开放） | 2026-12-16 | 3 天 |
+| [Gemini Titanium](https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-titanium-frontier-cyber-defense/)（仅限获批合作伙伴） | 2026-12-16 | 3 天 |
+| DeepSeek V4.1 Flash 1214 | 2026-12-14 | 5 天 |
+| GPT-6.3 Astra | 2026-12-11 | 8 天 |
+| MiniMax M4 | 2026-12-03 | 16 天 |
+| GLM-5.4 | 2026-11-23 | 26 天 |
+| Gemini 4 Neon | 2026-11-18 | 31 天 |
+| GPT-6.2 Astra / Sol | 2026-11-17 | 32 天 |
+| Qwen4-Max | 2026-11-16 | 33 天 |
+| Gemini 4 Hydrogen | 2026-11-12 | 37 天 |
+| Claude Fable 5.2 / Mythos 5.2 | 2026-11-09 | 40 天 |
+| Gemini 4 Carbon | 2026-10-28 | 52 天 |
+| GPT-6.1 Terra | 2026-10-26 | 54 天 |
+| Kimi K3.1 Pro | 2026-10-23 | 57 天 |
+| GPT-6.1 Sol | 2026-09-29 | 81 天 |
+| Claude Sonnet 5.5 | 2026-09-28 | 82 天 |
+| GPT-6 Sol / Luna | 2026-09-22 | 88 天 |
+| Claude Opus 5.5 | 2026-09-22 | 88 天 |
+| GPT-6 Astra | 2026-09-03 | 107 天 |
+| Claude Fable 5.1 | 2026-09-01 | 109 天 |
+| Claude Opus 5 | 2026-07-24 | 148 天 |
+| Claude Fable 5 | 2026-06-09 | 193 天 |
 
 要查看当前天数，请在导入自用快照后打开 [LLM 年表](http://127.0.0.1:5187/llm) 的「发布记录」。
 
