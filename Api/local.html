@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>本地工具 · MoonLedger</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#153044;background:#f3f6f9;font:15px/1.6 system-ui,"Microsoft Yahei",sans-serif}
+header{background:#112a3e;color:white}nav,main{width:min(1040px,94vw);margin:auto}nav,.line{display:flex;align-items:center;flex-wrap:wrap;gap:14px}
+nav{padding:18px 0;gap:20px}nav strong{margin-right:auto}nav a{font-size:14px;color:#d7e2ea;text-decoration:none}
+nav a[aria-current],nav a:hover{color:#7ce2cb}main{padding:24px 0 60px}
+h1,h2,p{margin:0 0 10px}h1{font-size:26px}h2{font-size:18px}section,details{background:white;border:1px solid #dce5eb;border-radius:12px;padding:20px;margin-top:16px}
+label{display:grid;gap:5px;min-width:0}input,select,button,textarea{font:inherit;border:1px solid #b8cbd5;border-radius:7px;min-width:0;padding:7px 10px;background:#fff;color:inherit;max-width:100%}
+button,summary{cursor:pointer;font-weight:600}button{color:#07685f}button.primary{background:#007867;color:white;border-color:#007867}
+button:disabled{opacity:.48;cursor:default}button:hover:not(:disabled){box-shadow:0 0 0 2px #9bddce}
+small,p{color:#516875}small{font-size:13px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(174px,1fr));gap:12px;margin:16px 0}
+textarea{width:100%;font:14px/1.6 monospace;margin:12px 0}output,pre{display:block;white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0;color:#006859}
+output:empty,pre:empty{display:none}output.bad{color:#b33b27}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;text-align:left;font-size:14px;white-space:nowrap}
+td,th{padding:9px;border-bottom:1px solid #e6edf2}th{background:#f1f6fa}b{color:#007766;font-size:22px}aside{color:#82521c;background:#fff3df;padding:12px;border-radius:8px}
+details[open] summary{margin-bottom:12px}#copies{display:flex;gap:8px;flex-wrap:wrap}a{color:#007867}pre{font:14px/1.6 system-ui}
+@media(max-width:600px){nav{gap:12px}nav strong{width:100%}section,details{padding:14px}.grid{grid-template-columns:1fr 1fr}}
+</style></head>
+<body><header><nav><strong>MoonLedger</strong><a href="/">趋势分析</a><a href="/llm">LLM 年表</a><a href="/pulls">抽卡账本</a><a href="/backups">备份与恢复</a><span id="profile"></span></nav></header>
+<main>
+<div id="backups" hidden>
+<h1>数据库备份与恢复</h1>
+<aside>备份含当前账本的全部业务数据，包括原始证据和账号别名。文件未加密，请保存在受保护的本地目录，只恢复你信任的文件。校验只能检测损坏。</aside>
+<section><h2>保存当前快照</h2>
+<p>一次读取 PostgreSQL 中的游戏、来源、修订、卡池、年表、其他数据集与私人抽卡记录。每个副本单独导出。</p>
+<button class="primary" id="save">导出数据库备份</button> <small>格式 v1 · .mlbk · 最多 64 MiB</small>
+<output id="saved"></output></section>
+<section id="restore"><h2>恢复为独立副本</h2><p>先检查文件，再指定一个新名称。写入同一 PostgreSQL 的全新独立空间，当前账本保持原样。</p>
+<input type="file" id="file" accept=".mlbk"> <button id="check">校验备份</button>
+<pre id="manifest"></pre>
+<div id="confirm" hidden><label>新副本名称<input id="name" placeholder="如 check_01" maxlength="31" pattern="[a-z][a-z0-9_]{0,30}"></label>
+<p>小写字母开头，可用数字和下划线。已有名称不能覆盖。</p>
+<button id="create" class="primary">确认新建并恢复</button> <button id="cancel">取消</button></div>
+<output id="feedback"></output></section>
+<section id="library"><h2>本机副本</h2><p>打开后会看到单独的副本标记。重启后可在这里再次打开。</p><div id="copies"></div></section>
+</div>
+<div id="pulls" hidden>
+<h1>私人抽卡账本</h1>
+<p>每抽一行，出货由你标记。仅统计已录入记录，历史可能不完整，不推算保底或是否歪。只填本地别名，请勿输入登录信息。</p>
+<details id="manual"><summary>＋ 手动记一抽</summary>
+<form><div class="grid">
+<label>游戏<input required maxlength="80" name="game"></label><label>账号别名<input required maxlength="80" name="account"></label>
+<label>卡池类型<input required maxlength="80" name="kind" placeholder="如角色活动"></label><label>具体卡池<input required maxlength="80" name="pool"></label>
+<label>日期<input required type="date" name="drawn"></label><label>抽卡编号<input required maxlength="80" name="drawId" placeholder="每抽固定且唯一"></label>
+<label>获得物品<input required maxlength="80" name="item"></label><label>是否出货<select name="hit"><option value="0">否</option><option value="1">是</option></select></label>
+</div><button class="primary">保存一抽</button><output id="entry"></output></form></details>
+<details id="import"><summary>导入 CSV</summary>
+<p>选择 UTF-8 文件或粘贴文本。编号在同游戏、账号、类型和具体池内唯一，重导请沿用原编号。日期格式 YYYY-MM-DD，出货填 1，其他填 0。</p>
+<input type="file" id="csvfile" accept=".csv"> <button id="example">填入模拟示例</button>
+<textarea id="csv" rows="5" aria-label="CSV">game,account,kind,pool,draw_id,drawn,item,hit
+</textarea>
+<button id="preview">预览校验</button> <button id="commit" class="primary" disabled>确认导入</button><output id="report"></output>
+</details>
+<section><h2>已录入记录</h2><div id="filters" class="grid"></div>
+<div class="line"><span>抽数 <b id="total">—</b></span><span>出货 <b id="hits">—</b></span><button id="reset">清空筛选</button><small>汇总包含全部匹配记录，明细最多显示最近 100 抽</small></div>
+<div class="scroll"><table><thead><tr><th>日期</th><th>游戏</th><th>账号</th><th>类型</th><th>卡池</th><th>编号</th><th>物品</th><th>出货</th></tr></thead><tbody></tbody></table></div><p id="empty" hidden>当前没有匹配记录。</p></section>
+</div>
+<output id="error" class="bad"></output></main>
+<script>
+const by=id=>document.getElementById(id), page=location.pathname.slice(1)
+by(page).hidden=false
+document.querySelector('a[href="/'+page+'"]').setAttribute('aria-current','page')
+document.title=by(page).querySelector('h1').textContent+' · MoonLedger'
+async function call(path,body,headers={},raw=false){
+ const res=await fetch('/local/'+path,{method:body===undefined?'GET':'POST',headers:{'X-MoonLedger':'local-v1',...headers},body})
+ if(!res.ok)throw Error((await res.json().catch(()=>({}))).error||'请求失败，请检查服务或文件大小。')
+ return raw?res:res.json()
+}
+function action(el,id,work){
+ el.onclick=async()=>{
+  el.disabled=true
+  const out=by(id);out.textContent='处理中…';out.className=''
+  try{await work(out)}catch(e){out.className='bad';out.textContent=e.name==='AbortError'?'已取消。':e.message}
+  finally{el.disabled=false}
+ }
+}
+async function library(){
+ const {copy,names}=await call('copies')
+ by('profile').textContent=copy?'副本 · '+copy.slice(7):'本机主账本'
+ if(page!=='backups')return
+ by('library').hidden=by('restore').hidden=!!copy
+ by('copies').textContent=names.length?'':'还没有副本。'
+ for(const name of names){
+  const btn=document.createElement('button');btn.textContent='打开 '+name.slice(7)
+  action(btn,'feedback',async()=>{const {url}=await call('open/'+name.slice(7),'');location.assign(url+'/')})
+  by('copies').append(btn)
+ }
+}
+action(by('save'),'saved',async out=>{
+ const file=window.showSaveFilePicker?await showSaveFilePicker({suggestedName:'MoonLedger-'+new Date().toISOString().replace(/[:.]/g,'-')+'.mlbk'}):null
+ const blob=await (await call('export','',{},true)).blob()
+ const hash=await blob.slice(0,64).text()
+ if(file){
+  const dest=await file.createWritable()
+  try{await dest.write(blob);await dest.close()}catch(e){await dest.abort().catch(()=>{});throw e}
+ }else{
+  const link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download='MoonLedger-'+hash.slice(0,12)+'.mlbk';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),60000)
+ }
+ out.textContent=(file?'已保存 '+file.name:'已请求浏览器下载，请检查下载目录。')+'\nSHA-256（内容） '+hash
+})
+let checked=null
+function clearCheck(){checked=null;by('confirm').hidden=true;by('manifest').textContent='';by('feedback').textContent=''}
+by('file').onchange=clearCheck
+by('cancel').onclick=()=>{clearCheck();by('file').value='';by('name').value=''}
+action(by('check'),'feedback',async out=>{
+ clearCheck()
+ const file=by('file').files[0];if(!file)throw Error('请先选择 .mlbk 文件。')
+ const info=await call('check',file)
+ if(file!==by('file').files[0])return
+ checked={file,hash:info.hash}
+ const c=info.counts
+ by('manifest').textContent=[info.format+' · PostgreSQL '+info.postgres+' · '+new Date(info.createdUtc).toLocaleString(),
+ '归档 '+c.analysis_archive+' · 流水观测 '+c.observations+' · 修订 '+c.revisions+' · 来源冲突 '+c.import_conflicts,
+ '模型发布 '+c.llm_releases+' · 节点 '+c.llm_milestones+' · 抽卡 '+c.pull_entries,'SHA-256 '+info.hash].join('\n')
+ by('confirm').hidden=false;out.textContent='文件校验通过。'
+})
+action(by('create'),'feedback',async out=>{
+ const n=by('name').value
+ if(!/^[a-z][a-z0-9_]{0,30}$/.test(n))throw Error('请填写有效的新名称。')
+ by('cancel').disabled=by('file').disabled=by('check').disabled=true
+ try{
+  await call('restore/'+n,checked.file,{'X-Checked':checked.hash})
+  by('cancel').onclick();out.textContent='已恢复至独立副本 '+n+'。';await library()
+ }finally{by('cancel').disabled=by('file').disabled=by('check').disabled=false}
+})
+const filters={}, form=document.querySelector('form')
+let serial=0
+async function load(){
+ const request=++serial
+ const data=await call('pulls?'+new URLSearchParams(Object.entries(filters).map(([k,v])=>[k,v.value])))
+ if(request!==serial)return
+ for(const [k,select] of Object.entries(filters)){
+  const selected=select.value
+  select.replaceChildren(new Option('全部',''))
+  for(const v of [...new Set((data.options||[]).map(x=>x[k]))].sort())select.add(new Option(v,v))
+  select.value=selected
+ }
+ by('total').textContent=data.total;by('hits').textContent=data.hits;by('empty').hidden=!!data.total
+ const body=document.querySelector('tbody');body.replaceChildren()
+ for(const r of data.rows||[]){
+  const row=body.insertRow()
+  for(const v of [r.drawn,r.game,r.account,r.kind,r.pool,r.draw_id,r.item,r.hit?'是':'否'])row.insertCell().textContent=v
+ }
+}
+function fail(e){by('error').textContent=e.message}
+function send(obj){return call('pulls',JSON.stringify(obj),{'Content-Type':'application/json'})}
+form.onsubmit=async e=>{
+ e.preventDefault()
+ const row=Object.fromEntries(new FormData(form));row.hit=row.hit==='1'
+ const button=form.querySelector('button');button.disabled=true
+ try{
+  const r=await send({row,commit:true})
+  by('entry').textContent=r.added?'已保存。':'编号和内容相同，已跳过。'
+  form.elements.drawId.value='';form.elements.item.value='';form.elements.hit.value='0';await load()
+ }catch(e){by('entry').textContent=e.message}finally{button.disabled=false}
+}
+let preview=null
+function edit(){by('commit').disabled=true;preview=null;by('report').textContent=''}
+by('csv').oninput=edit
+const header=by('csv').value.trim()
+by('example').onclick=()=>{edit();by('csv').value=header+'\n模拟·月岛,小号,角色,春日,001,2025-03-02,白花,0\n模拟·月岛,小号,角色,春日,002,2025-03-02,月兔,1'}
+by('csvfile').onchange=async e=>{edit();by('csv').value='';const file=e.target.files[0];if(!file)return
+ try{
+  if(file.size>3500000)throw Error('请拆分为 3.5 MB 以内的文件。')
+  const csv=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer())
+  if(file===e.target.files[0]){edit();by('csv').value=csv}
+ }catch(err){by('report').textContent=err instanceof TypeError?'请保存为 UTF-8 编码再试。':err.message}}
+action(by('preview'),'report',async out=>{
+ edit();const csv=by('csv').value,r=await send({csv,commit:false})
+ if(csv!==by('csv').value)return
+ preview=csv;by('commit').disabled=false
+ out.textContent='共 '+r.total+' 抽，预计新增 '+r.added+'，跳过 '+r.skipped+'。预览前 5 条\n'+r.preview.map(x=>[x.drawn,x.game,x.account,x.kind,x.pool,x.drawId,x.item,x.hit?'出货':'—'].join(' · ')).join('\n')
+})
+by('commit').onclick=async()=>{
+ if(!preview||preview!==by('csv').value)return
+ const csv=preview;edit()
+ try{const r=await send({csv,commit:true});by('report').textContent='已新增 '+r.added+'，跳过 '+r.skipped+'。';await load()}catch(e){by('report').textContent=e.message}
+}
+library().catch(fail)
+if(page==='pulls'){
+ for(const [k,label] of Object.entries({game:'游戏',account:'账号',kind:'类型',pool:'具体池'})){
+  const el=document.createElement('label');el.textContent=label
+  const select=document.createElement('select');filters[k]=select;select.id=k;el.append(select);by('filters').append(el)
+  select.onchange=()=>load().catch(fail)
+ }
+ by('reset').onclick=()=>{for(const f of Object.values(filters))f.value='';load().catch(fail)}
+ load().catch(fail)
+}
+</script></body></html>

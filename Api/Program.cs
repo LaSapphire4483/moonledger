@@ -27,7 +27,7 @@ public class Program
         if (!args.Contains("--replay")) await app.RunAsync();
     }
 
-    public static async Task<WebApplication> Build(string schema = "moonledger", int port = 5187)
+    public static Task<WebApplication> Build(string schema = "moonledger", int port = 5187)
     {
         if (!Regex.IsMatch(schema, @"\A(moonledger|test_[a-f0-9]{32})\z"))
             throw new ArgumentException("Invalid schema.");
@@ -35,6 +35,12 @@ public class Program
             Environment.GetEnvironmentVariable("LEDGER_DB")
             ?? throw new InvalidOperationException("请先设置 LEDGER_DB 数据库连接。"))
             { SearchPath = schema };
+        return BuildLocal(connection, port, false);
+    }
+
+    static async Task<WebApplication> BuildLocal(NpgsqlConnectionStringBuilder connection, int port, bool copy)
+    {
+        string schema = connection.SearchPath!;
         var builder = WebApplication.CreateBuilder();
         builder.WebHost.ConfigureKestrel(o => {
             o.Listen(System.Net.IPAddress.Loopback, port);
@@ -44,7 +50,8 @@ public class Program
             o.SerializerOptions.UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow);
         builder.Services.AddSingleton(_ => NpgsqlDataSource.Create(connection.ConnectionString));
         var app = builder.Build();
-        await Ledger.Initialize(app.Services.GetRequiredService<NpgsqlDataSource>(),schema);
+        // A restored copy was initialized atomically. Reopening it must not rerun migrations.
+        if (!copy) await Ledger.Initialize(app.Services.GetRequiredService<NpgsqlDataSource>(),schema);
         app.Use(async (ctx,next) =>
         {
             if (ctx.Request.Host.Host is not ("127.0.0.1" or "localhost"))
@@ -63,6 +70,8 @@ public class Program
                 else await ctx.Response.WriteAsJsonAsync(new {error=ex.Message});
             }
         });
+        LocalData.Map(app, copy ? schema : null, target =>
+            BuildLocal(new NpgsqlConnectionStringBuilder(connection.ConnectionString) { SearchPath = target, MinPoolSize = 0, MaxPoolSize = 4 }, 0, true));
         Series.Map(app);
         Ledger.MapAnalysis(app);
         Ledger.MapLlm(app);
