@@ -47,6 +47,15 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\start.ps1 -Empty
 3. 点「导入当前月榜」，记录返回的 scopeId 和 revision。重复提交相同内容不重复计数。修订时沿用 batchKey、月份和口径，填写最新 expectedRevision 与 reason。按修订 ID 可回查。回到首页刷新并选择导入的名称与月份。
 4. 程序调用可用 `POST /api/import`，请求体为上述 JSON 加上 CSV 文本字段 `csv`。相关查询包括 `/api/scopes`、`/api/history`、`/api/ranking`、`/api/trend`、`/api/company-month`。另有[通用时间序列示例](SERIES.md)。
 
+### 批量导入、续传和冲突回查
+
+在工作台点击「导入三个月虚构样例」可试跑整批请求。展开「批量导入或续传」查看样例数组。也可以将 1 至 120 份完整的单月请求组成 JSON 数组，发送到 `POST /api/import/batch`。每项仍需提供 `csv`，整个请求最多 4,000,000 字节。超限时按完整月榜拆分。
+
+- 服务器按数组顺序逐份提交，每份月榜在一个事务中写入。成功响应的 `completed` 按原顺序返回回执。内容校验或版本冲突会停止处理并返回 400 或 409，`failedIndex` 从 0 开始。整个 JSON 无法解析时不会开始导入。
+- 断线或中断后重发原数组即可。已提交的相同稿件返回 `changed=false`。若已经修订，重放完全相同的旧稿返回当时的回执，当前值保持不变。续传以完整月榜为单位，单份 CSV 内不做行级续传。
+- 两个来源系列分口径展示。同口径同月的另一批次或不匹配的版本不会覆盖已采纳值。发生来稿冲突时，按响应的 `conflictId` 或修订历史的 `conflict_ids` 点击「核对两份来源」。`GET /api/import/conflicts/{id}` 保留冲突发生时的两份 CSV、来源链接及证据引用。图片本身仍由本地管理。
+- 复核后沿用原批次，填写当前 `expectedRevision`、`reason` 及采纳的来源，提交完整修订稿。「查看修订前后值」对应 `GET /api/revisions/{id}/changes`，按游戏列出相邻版本的状态及原币基本单位金额变化。缺失值保持为空。回到首页刷新，选择游戏与月份查看新值。
+
 ### 年表快照
 
 在仓库外准备与 [模拟 JSON](samples/models.json) 相同结构的本地文件。四个部分分别保存元数据、日精度发布、月精度节点和年度汇总。使用自己的来源说明、文件名和摘要，替换模拟链接为可信的 HTTPS 链接。厂商目录链接不代表逐项官方公告。按 ordinal 排列发布和节点，按年份升序排列年度数据。样例中使用保留域名 `.invalid` 演示无外链状态。
@@ -69,13 +78,14 @@ dotnet run --project Tests --no-build
 dotnet run --project Api --no-build -- --archive
 ```
 
-可选的浏览器回归需要 Python、Playwright 和 Chromium。在另一个终端运行以下命令，最后一项会向演示库写入模拟月榜。
+可选的浏览器回归需要 Python、Playwright 和 Chromium。在另一个终端运行以下命令，后两项会向演示库写入模拟月榜。
 
 ```sh
 python -m pip install playwright
 python -m playwright install chromium
 python Tests/demo_browser.py
 python Tests/browser.py
+python Tests/batch_browser.py
 ```
 
 ## 持续维护方向

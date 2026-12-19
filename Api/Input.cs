@@ -13,9 +13,10 @@ record Sheet(string BatchKey, int ExpectedRevision, string Month, Definition Sco
 record Entry(string Game, string Name, string? Alias, string State, decimal? Amount, decimal? CnIos, decimal? Multiplier, decimal? Printed,
              string? RegionBasis, decimal? OverseasIos, decimal? OverseasAndroid);
 record Receipt(long Id, int ScopeId, int Revision, bool Changed, int Rows);
-class InputError(string message, int status = 400) : Exception(message)
+class InputError(string message, int status = 400, long? conflictId = null) : Exception(message)
 {
     public int Status => status;
+    public long? ConflictId => conflictId;
 }
 
 static class Input

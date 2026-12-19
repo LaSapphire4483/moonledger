@@ -58,7 +58,9 @@ public class Program
             catch (InputError ex)
             {
                 ctx.Response.StatusCode = ex.Status;
-                await ctx.Response.WriteAsJsonAsync(new {error=ex.Message});
+                if (ex.ConflictId is long id)
+                    await ctx.Response.WriteAsJsonAsync(new {error=ex.Message, conflictId=id});
+                else await ctx.Response.WriteAsJsonAsync(new {error=ex.Message});
             }
         });
         Series.Map(app);
@@ -70,6 +72,11 @@ public class Program
             name is "01" or "02" or "03" or "template"
             ? Results.Text(Asset($"samples.{name}.csv"),"text/csv") : Results.NotFound());
         app.MapPost("/api/import",(Sheet sheet,NpgsqlDataSource db)=>Ledger.Import(db,sheet));
+        app.MapPost("/api/import/batch", Ledger.ImportBatch);
+        app.MapGet("/api/import/conflicts/{id:long}", (NpgsqlDataSource db,long id)=>
+            Ledger.Query(db,Ledger.Conflict,id));
+        app.MapGet("/api/revisions/{id:long}/changes", (NpgsqlDataSource db,long id)=>
+            Ledger.Query(db,Ledger.Changes,id));
         app.MapGet("/api/scopes",(NpgsqlDataSource db)=>Ledger.Query(db,Ledger.Scopes));
         app.MapGet("/api/games",(NpgsqlDataSource db)=>Ledger.Query(db,Ledger.Games));
         app.MapPut("/api/games/{game}/company",(NpgsqlDataSource db,string game,CompanyEdit edit)=>

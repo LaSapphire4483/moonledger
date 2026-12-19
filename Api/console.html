@@ -25,11 +25,19 @@ input{width:9em}input[type=file]{width:90%}small{color:#506b63}a{color:#11614a}
 <small>也可粘贴。listed 填原币基本单位，unlisted 未上榜和 missing 缺失都留空金额。未知字段用 unknown，未知币种用 XXX。修订需沿用批次和口径，填当前版本及 reason，本月整表替换。</small></div>
 </div>
 <button class="go" onclick="submitSheet()">导入当前月榜</button> <a href="/samples/template" download="template.csv">下载空模板</a>
+<details><summary>批量导入或续传</summary>
+<label>完整月榜 JSON 数组（每项含 csv）<textarea id="sheets" rows="6"></textarea></label>
+<button onclick="submitBatch()">提交或重试整批</button>
+<small>按月提交，遇错停止。修好出错项后可重发整批。冲突稿单独保留，请核对两份来源再用上方单月入口修订。</small>
+</details>
 </section>
 <section id="ranking"><h2>02　查询与导出</h2>
 <button onclick="request('/api/scopes')">口径列表</button><button onclick="request('/api/games')">游戏与别名</button>
 <button onclick="request('/api/history')">修订历史</button>
 <label>修订 ID<input id="rid" type="number" min="1"></label><button onclick="restoreSheet()">载入旧稿供核对</button>
+<button onclick="request('/api/revisions/'+encodeURIComponent(val('rid'))+'/changes')">查看修订前后值</button>
+<label>冲突 ID<input id="cid" type="number" min="1"></label>
+<button onclick="request('/api/import/conflicts/'+encodeURIComponent(val('cid')))">核对两份来源</button>
 <p><label>口径 ID<input id="scope" type="number" min="1" value="1"></label>
 <label>快照 asOf<input id="asof" type="number" min="1" placeholder="默认最新"></label></p>
 <label>月份<input id="month" type="month" value="2025-02"></label>
@@ -47,9 +55,13 @@ const show=(status,body)=>{el('status').textContent=status;el('out').textContent
 async function request(url,options) {
  const result=await fetch(url,options), text=await result.text();
  show(result.status+'  '+url,text);
+ if(result.status===409){
+  const conflict=JSON.parse(text);
+  if(conflict.conflictId)el('cid').value=conflict.conflictId;
+ }
  if(!result.ok)throw Error(text || String(result.status));
  const obj=JSON.parse(text);
- if(url==='/api/import')el('scope').value=obj.scopeId;
+ if(url==='/api/import'){el('scope').value=obj.scopeId;el('rid').value=obj.id}
  return obj
 }
 function fill({csv,...metadata}){
@@ -66,10 +78,22 @@ async function submitSheet(){
  const sheet={...JSON.parse(val('meta')),csv:val('csv')};
  return request('/api/import',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(sheet)})
 }
+async function submitBatch(body=val('sheets')){
+ const {completed}=await request('/api/import/batch',{method:'POST',
+  headers:{'Content-Type':'application/json'},body});
+ el('scope').value=completed[0].scopeId;
+ el('rid').value=completed.at(-1).id;
+ return completed
+}
 async function demo(){
- const receipts=[];
- for(const m of ['01','02','03']){await loadSample(m);receipts.push(await submitSheet())}
- show('三批处理完成',JSON.stringify(receipts,null,2))
+ const sheets=[];
+ for(const m of ['01','02','03']){
+  await loadSample(m);
+  sheets.push({...JSON.parse(val('meta')),csv:val('csv')})
+ }
+ const body=JSON.stringify(sheets,null,2);
+ if(!val('sheets').trim())el('sheets').value=body;
+ show('三批处理完成',JSON.stringify(await submitBatch(body),null,2))
 }
 async function restoreSheet(){
  fill(await request('/api/revisions/'+encodeURIComponent(val('rid'))));
