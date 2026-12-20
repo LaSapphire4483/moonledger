@@ -156,4 +156,8 @@ python Tests/batch_browser.py
 
 ## 许可与资料边界
 
-项目自有源码、文档及模拟数据采用 [MIT](LICENSE)。参阅[第三方组件说明](THIRD_PARTY.md)。发布软件不授予任何第三方榜单、卡池资料、模型目录、图片、商标或其他导入内容的使用和再分发权。
+自本次变更起，项目有权授权的原创源码、文档及模拟数据采用 [MIT + NO CLAUDE（MITNC-1.0）](LICENSE)。本许可不向 Anthropic 及第 2 条列出的相关方授予使用权。独立用户仍可按第 2(c) 条为自己的项目选择开发工具。
+
+[变更前的版本](https://github.com/LaSapphire4483/moonledger/tree/5710b8cac614c6785258d5d3fff22b45cc11fca3)仍按[原 MIT 许可](LICENSE-MIT)提供，已授出的权利不受影响。
+
+参阅[第三方组件说明](THIRD_PARTY.md)。发布软件不授予任何第三方榜单、卡池资料、模型目录、图片、商标或其他导入内容的使用和再分发权。
