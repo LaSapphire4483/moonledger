@@ -116,57 +116,60 @@ python Tests/batch_browser.py
 
 ## 模型发布日期对照表
 
-以下 47 行按 2026 年 12 月 26 日计算，发布当天为第 0 天。原有记录沿用 12 月 16 日年表的收录口径，日期可能指公布、预览或上线。新增记录采用厂商注明的首次公开发布日，并标注预览或受限开放情况。同日部分型号合并展示。此表仅供查阅，不会导入演示数据库。
+以下 50 行按 2026 年 12 月 27 日计算，发布当天为第 0 天。原有记录沿用 12 月 16 日年表的收录口径，日期可能指公布、预览或上线。新增记录采用厂商注明的首次公开发布日，并标注预览或受限开放情况。同日部分型号合并展示。此表仅供查阅，不会导入演示数据库。
 
-| 模型 | 发布日期 | 截至 2026-12-26 已发布 |
+| 模型 | 发布日期 | 截至 2026-12-27 已发布 |
 | --- | --- | ---: |
-| [Ling-3.3-flash](https://huggingface.co/inclusionAI/Ling-3.3-flash) | 2026-12-25 | 1 天 |
-| [Hy4.1 flash](https://hunyuan.tencent.com/model/hy-model/update-log) | 2026-12-24 | 2 天 |
-| [Loyal Puli 1.5](https://loyal.ai/puli1.5)（基于 Muse Glimmer 1.5 30B 的三值模型） | 2026-12-24 | 2 天 |
-| [MiniCPM-o 5.5](https://github.com/OpenBMB/MiniCPM-o#news)（API 开放） | 2026-12-23 | 3 天 |
-| [Gemini Helium for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/release-notes)（仅限 Fairwind 计划获批用户） | 2026-12-23 | 3 天 |
-| [Nemotron-Labs Dory2.0 4B](https://research.nvidia.com/labs/nemotron/dory2.0/) | 2026-12-22 | 4 天 |
-| [Claude Opus 5.6](https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6) | 2026-12-21 | 5 天 |
-| [Claude Sonnet 5.6](https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6) | 2026-12-21 | 5 天 |
-| [GPT-Ada](https://deploymentsafety.openai.com/gpt-ada)（仅限受邀企业预览） | 2026-12-21 | 5 天 |
-| [GPT-6.2 Cyber](https://openai.com/index/introducing-gpt-6-2-cyber/)（仅限部分 Daybreak Red 客户） | 2026-12-21 | 5 天 |
-| [SubQ Savant 1.5](https://subq.ai/subq-savant-1-5) | 2026-12-21 | 5 天 |
-| [Kimi K3.2 Flash](https://www.kimi.com/code/docs/kimi-code/whats-new.html)（Kimi Code 首次上线） | 2026-12-21 | 5 天 |
-| [GPT-Live-1.2](https://openai.com/index/introducing-gpt-live-1-2/) | 2026-12-18 | 8 天 |
-| [Gemini Helium](https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium/) | 2026-12-18 | 8 天 |
-| [Muse Glimmer 1.5](https://research.meta.ai/blog/muse-glimmer-1-5) | 2026-12-18 | 8 天 |
-| [LongCat-2.6-Flash-Preview](https://longcat.chat/platform/docs/zh/ChangeLog.html)（公开预览） | 2026-12-18 | 8 天 |
-| [INTELLECT-4](https://www.primeintellect.ai/blog/intellect-4) | 2026-12-18 | 8 天 |
-| [Nemotron-Labs Cascade-3-30B-A3B](https://research.nvidia.com/labs/nemotron/nemotron-cascade-3/) | 2026-12-18 | 8 天 |
-| [Mistral 5 Nano](https://mistral.ai/news/mistral-5/)（公开预览） | 2026-12-17 | 9 天 |
-| [Mistral 5 Flash](https://mistral.ai/news/mistral-5/)（公开预览） | 2026-12-17 | 9 天 |
-| [Inkling Interaction](https://thinkingmachines.ai/news/inkling-interaction/)（美国地区预览，API 仅向部分合作伙伴开放） | 2026-12-17 | 9 天 |
-| [Gemini Live 1](https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-live-duplex-1/) | 2026-12-16 | 10 天 |
-| [Gemini Live Duplex 1](https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-live-duplex-1/)（通过 v1beta API 开放） | 2026-12-16 | 10 天 |
-| [Gemini Titanium](https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-titanium-frontier-cyber-defense/)（仅限获批合作伙伴） | 2026-12-16 | 10 天 |
-| [Fugu Max v2](https://sakana.ai/sakana-code-release/)（编程与智能体编排模型） | 2026-12-15 | 11 天 |
-| [Doubao-Seed-2.2-turbo](https://ark.volcengine.com/region:cn-beijing/model/detail?name=doubao-seed-2-2-turbo) | 2026-12-15 | 11 天 |
-| [Coze-2.2-turbo](https://console.volcengine.com/ark/region:cn-beijing/model/detail?name=coze-2-2-turbo) | 2026-12-15 | 11 天 |
-| DeepSeek V4.1 Flash 1214 | 2026-12-14 | 12 天 |
-| GPT-6.3 Astra | 2026-12-11 | 15 天 |
-| MiniMax M4 | 2026-12-03 | 23 天 |
-| GLM-5.4 | 2026-11-23 | 33 天 |
-| Gemini 4 Neon | 2026-11-18 | 38 天 |
-| GPT-6.2 Astra / Sol | 2026-11-17 | 39 天 |
-| Qwen4-Max | 2026-11-16 | 40 天 |
-| Gemini 4 Hydrogen | 2026-11-12 | 44 天 |
-| Claude Fable 5.2 / Mythos 5.2 | 2026-11-09 | 47 天 |
-| Gemini 4 Carbon | 2026-10-28 | 59 天 |
-| GPT-6.1 Terra | 2026-10-26 | 61 天 |
-| Kimi K3.1 Pro | 2026-10-23 | 64 天 |
-| GPT-6.1 Sol | 2026-09-29 | 88 天 |
-| Claude Sonnet 5.5 | 2026-09-28 | 89 天 |
-| GPT-6 Sol / Luna | 2026-09-22 | 95 天 |
-| Claude Opus 5.5 | 2026-09-22 | 95 天 |
-| GPT-6 Astra | 2026-09-03 | 114 天 |
-| Claude Fable 5.1 | 2026-09-01 | 116 天 |
-| Claude Opus 5 | 2026-07-24 | 155 天 |
-| Claude Fable 5 | 2026-06-09 | 200 天 |
+| [Ling-3.3-flash](https://huggingface.co/inclusionAI/Ling-3.3-flash) | 2026-12-25 | 2 天 |
+| [llm-jp-4.2-8b-thinking](https://llmc.nii.ac.jp/topics/llm-jp-4-2-8b/) | 2026-12-25 | 2 天 |
+| [Hy4.1 flash](https://hunyuan.tencent.com/model/hy-model/update-log) | 2026-12-24 | 3 天 |
+| [Loyal Puli 1.5](https://loyal.ai/puli1.5)（基于 Muse Glimmer 1.5 30B 的三值模型） | 2026-12-24 | 3 天 |
+| [MiniCPM-o 5.5](https://github.com/OpenBMB/MiniCPM-o#news)（API 开放） | 2026-12-23 | 4 天 |
+| [Gemini Helium for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/release-notes)（仅限 Fairwind 计划获批用户） | 2026-12-23 | 4 天 |
+| [Nemotron-Labs Dory2.0 4B](https://research.nvidia.com/labs/nemotron/dory2.0/) | 2026-12-22 | 5 天 |
+| [Claude Opus 5.6](https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6) | 2026-12-21 | 6 天 |
+| [Claude Sonnet 5.6](https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6) | 2026-12-21 | 6 天 |
+| [GPT-Ada](https://deploymentsafety.openai.com/gpt-ada)（仅限受邀企业预览） | 2026-12-21 | 6 天 |
+| [GPT-6.2 Cyber](https://openai.com/index/introducing-gpt-6-2-cyber/)（仅限部分 Daybreak Red 客户） | 2026-12-21 | 6 天 |
+| [SubQ Savant 1.5](https://subq.ai/subq-savant-1-5) | 2026-12-21 | 6 天 |
+| [Kimi K3.2 Flash](https://www.kimi.com/code/docs/kimi-code/whats-new.html)（Kimi Code 首次上线） | 2026-12-21 | 6 天 |
+| [GPT-Live-1.2](https://openai.com/index/introducing-gpt-live-1-2/) | 2026-12-18 | 9 天 |
+| [Gemini Helium](https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium/) | 2026-12-18 | 9 天 |
+| [Muse Glimmer 1.5](https://research.meta.ai/blog/muse-glimmer-1-5) | 2026-12-18 | 9 天 |
+| [LongCat-2.6-Flash-Preview](https://longcat.chat/platform/docs/zh/ChangeLog.html)（公开预览） | 2026-12-18 | 9 天 |
+| [INTELLECT-4](https://www.primeintellect.ai/blog/intellect-4) | 2026-12-18 | 9 天 |
+| [Nemotron-Labs Cascade-3-30B-A3B](https://research.nvidia.com/labs/nemotron/nemotron-cascade-3/) | 2026-12-18 | 9 天 |
+| [Mistral 5 Nano](https://mistral.ai/news/mistral-5/)（公开预览） | 2026-12-17 | 10 天 |
+| [Mistral 5 Flash](https://mistral.ai/news/mistral-5/)（公开预览） | 2026-12-17 | 10 天 |
+| [Inkling Interaction](https://thinkingmachines.ai/news/inkling-interaction/)（美国地区预览，API 仅向部分合作伙伴开放） | 2026-12-17 | 10 天 |
+| [Granite Switch 4.2 8B Preview](https://huggingface.co/ibm-granite/granite-switch-4.2-preview)（公开预览） | 2026-12-17 | 10 天 |
+| [Gemini Live 1](https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-live-duplex-1/) | 2026-12-16 | 11 天 |
+| [Gemini Live Duplex 1](https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-live-duplex-1/)（通过 v1beta API 开放） | 2026-12-16 | 11 天 |
+| [Gemini Titanium](https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-titanium-frontier-cyber-defense/)（仅限获批合作伙伴） | 2026-12-16 | 11 天 |
+| [edama-petit-0.1-31b-a3b](https://third-intelligence.com/ja/posts/edama-petit-0-1-31b-a3b-preview)（研究预览） | 2026-12-16 | 11 天 |
+| [Fugu Max v2](https://sakana.ai/sakana-code-release/)（编程与智能体编排模型） | 2026-12-15 | 12 天 |
+| [Doubao-Seed-2.2-turbo](https://ark.volcengine.com/region:cn-beijing/model/detail?name=doubao-seed-2-2-turbo) | 2026-12-15 | 12 天 |
+| [Coze-2.2-turbo](https://console.volcengine.com/ark/region:cn-beijing/model/detail?name=coze-2-2-turbo) | 2026-12-15 | 12 天 |
+| DeepSeek V4.1 Flash 1214 | 2026-12-14 | 13 天 |
+| GPT-6.3 Astra | 2026-12-11 | 16 天 |
+| MiniMax M4 | 2026-12-03 | 24 天 |
+| GLM-5.4 | 2026-11-23 | 34 天 |
+| Gemini 4 Neon | 2026-11-18 | 39 天 |
+| GPT-6.2 Astra / Sol | 2026-11-17 | 40 天 |
+| Qwen4-Max | 2026-11-16 | 41 天 |
+| Gemini 4 Hydrogen | 2026-11-12 | 45 天 |
+| Claude Fable 5.2 / Mythos 5.2 | 2026-11-09 | 48 天 |
+| Gemini 4 Carbon | 2026-10-28 | 60 天 |
+| GPT-6.1 Terra | 2026-10-26 | 62 天 |
+| Kimi K3.1 Pro | 2026-10-23 | 65 天 |
+| GPT-6.1 Sol | 2026-09-29 | 89 天 |
+| Claude Sonnet 5.5 | 2026-09-28 | 90 天 |
+| GPT-6 Sol / Luna | 2026-09-22 | 96 天 |
+| Claude Opus 5.5 | 2026-09-22 | 96 天 |
+| GPT-6 Astra | 2026-09-03 | 115 天 |
+| Claude Fable 5.1 | 2026-09-01 | 117 天 |
+| Claude Opus 5 | 2026-07-24 | 156 天 |
+| Claude Fable 5 | 2026-06-09 | 201 天 |
 
 要查看当前天数，请在导入自用快照后打开 [LLM 年表](http://127.0.0.1:5187/llm) 的「发布记录」。
 
