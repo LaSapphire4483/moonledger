@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>序列回放 · MoonLedger</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f2f6fa;color:#152e45;font:15px/1.6 system-ui,"Microsoft Yahei",sans-serif;font-variant-numeric:tabular-nums}
+main,nav{width:min(1180px,94%);margin:auto}
+nav,.row{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+nav{padding:18px 0;border-bottom:1px solid #cbd7e2}
+a{color:#12635e;text-underline-offset:4px}
+h1,h2,p{margin:0}
+h1{font-size:28px}h2{font-size:18px}
+header{margin:26px 0 18px}
+header,.between{justify-content:space-between}
+section,article,aside{background:white;border:1px solid #d6e1eb;border-radius:15px;padding:20px;min-width:0;overflow-wrap:anywhere}
+.grid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(310px,1fr);gap:18px;align-items:start;margin-bottom:32px}
+.stack{display:grid;gap:16px;min-width:0}
+label,small,.muted{font-size:14px;color:#48627c}
+label{display:grid;gap:5px;min-width:0}
+input,select,button{color:inherit;background:white;border-radius:8px;border:1px solid #aabed0;min-width:0;max-width:100%;font:inherit;padding:9px 11px}
+button{cursor:pointer;color:#076c62;font-weight:650}
+button:hover{background:#e8f4f1}
+button.primary{background:#08776b;color:white;border-color:transparent}
+button:disabled{opacity:.55;cursor:default}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #60bbb1}
+form{display:grid;gap:12px}
+#filters{grid-template-columns:1.5fr 1fr 1fr 1fr 1fr auto;align-items:end}
+#notice{margin:12px 0;color:#09685e}
+#notice.bad{color:#a63a22}
+table{border-collapse:collapse;width:100%;margin-top:12px}
+th,td{padding:10px 6px;border-bottom:1px solid #e1e9f0;text-align:right}
+th{color:#48627c;font-size:13px;background:#f5f8fb;position:sticky;top:0}
+th:first-child,td:first-child{text-align:left}
+.scroll{max-height:360px;overflow:auto}
+.changed{background:#e9f8f4}
+#badge{font-weight:bold;background:#d8f5ec;color:#08685c;border-radius:6px;padding:4px 10px}
+#insights{padding:14px;background:#f1f8fa;margin-top:14px;border-radius:9px;font-size:14px}
+#reason{font-weight:600;margin-top:10px}
+#changes p{padding:8px 0;border-bottom:1px solid #dce6ed}
+#changes{max-height:230px}
+summary{cursor:pointer;padding-top:12px;color:#12635e}
+code{font-size:13px;word-break:break-all}
+[hidden]{display:none!important}
+@media(max-width:900px){.grid{grid-template-columns:1fr}#filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:500px){article,section,aside{padding:13px}body{font-size:14px}td,th{max-width:30vw}nav{gap:10px}}
+</style>
+</head>
+<body>
+<nav><b>MoonLedger</b><a href="/console">数据工作台</a><a href="/backups">备份与恢复</a><strong data-profile></strong></nav>
+<main>
+<header class="row between"><div><h1>序列回放</h1><p class="muted">切换版本，核对同一时段的观测和变化。</p></div>
+<div class="row"><button id="reload">重新加载</button><button id="demo">导入虚构气温样例</button></div></header>
+<section id="selector" hidden>
+<form id="filters">
+<label>数据集<select id="dataset"></select></label>
+<label>实体<select id="entity"></select></label>
+<label>版本<select id="version"></select></label>
+<label>开始<input id="start" required></label>
+<label>结束<input id="end" required></label>
+<button class="primary">查看</button>
+</form></section>
+<p id="notice" role="status" aria-live="polite">正在读取目录…</p>
+<div class="grid" id="body" hidden>
+<article>
+<div class="row between"><h2 id="metric"></h2><span id="badge"></span></div>
+<p id="source" class="muted"></p>
+<div id="insights"></div>
+<div class="scroll"><table><thead><tr><th>日期</th><th>观测值</th><th>较上期变化</th></tr></thead><tbody id="points"></tbody></table></div>
+<small>浅绿色标出该版写入的观测。缺失期和紧随其后的一期不计算差值。</small>
+<details><summary>复查本次结果</summary><p id="rule"></p><code id="digest"></code><p><a id="json">打开固定版本查询</a></p></details>
+</article>
+<div class="stack">
+<aside>
+<h2 id="history"></h2>
+<p id="reason"></p><p id="evidence"></p><p id="received" class="muted"></p>
+<div class="scroll" id="changes"></div>
+<details><summary>请求与来源</summary><code id="request"></code><p><a id="detail">查看完整变更记录</a></p></details>
+</aside>
+<aside>
+<h2>更正或补一条观测</h2>
+<p class="muted" id="hint"></p>
+<form id="edit" hidden>
+<label>日期<select id="date"></select></label>
+<label>新值<input id="value" inputmode="decimal" required placeholder="例如 11.5"></label>
+<label>修改理由<input id="why" required maxlength="160" placeholder="请说明为什么需要修订"></label>
+<label>证据引用<input id="ref" required maxlength="160" placeholder="例如 demo:weather-check-02"></label>
+<button class="primary" id="submit">保存为新版本</button>
+</form>
+</aside>
+</div></div>
+</main>
+<script src="/profile.js"></script>
+<script>
+'use strict'
+const el=id=>document.getElementById(id)
+const text=(id,s)=>el(id).textContent=s
+const add=(parent,tag,s)=>{const node=document.createElement(tag);node.textContent=s;parent.append(node);return node}
+const options=(id,items)=>el(id).replaceChildren(...items.map(([key,label])=>new Option(label,key)))
+function note(s,bad=false){text('notice',s);el('notice').classList.toggle('bad',bad)}
+async function call(url,body){
+ const res=await fetch(url,body===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body})
+ const data=await res.json().catch(()=>null)
+ if(!res.ok)throw Error(data?.error||'请求失败，请检查填写的内容或重新加载。')
+ return data
+}
+let catalog,shown,pending,working=false
+const selected=()=>catalog.find(d=>d.dataset===el('dataset').value)
+async function run(fn){
+ if(working)return
+ working=true
+ const controls=document.querySelectorAll('button,select,input')
+ controls.forEach(c=>c.disabled=true)
+ note('正在读取…')
+ try{await fn()}catch(e){note(e.message,true)}
+ finally{controls.forEach(c=>c.disabled=false);working=false}
+}
+function resetWindow(){
+ const d=selected(),e=d.entities.find(x=>x.entity===el('entity').value)
+ for(const id of ['start','end']){
+  el(id).type=d.grain==='month'?'month':'date'
+  el(id).value=id==='start'?e.from:e.to
+ }
+ if(d.grain==='day' && el('end').valueAsNumber-el('start').valueAsNumber>=5000*86400000)
+  el('start').valueAsNumber=el('end').valueAsNumber-4999*86400000
+}
+function versions(d){
+ options('version',[['','最新 · v'+d.revision],...Array.from({length:d.revision},(_,i)=>[d.revision-i,'v'+(d.revision-i)])])
+}
+function configure(){
+ const d=selected()
+ options('entity',d.entities.map(e=>[e.entity,e.entity]))
+ versions(d)
+ resetWindow()
+}
+async function load(prefer=el('dataset').value,keep=false){
+ const entity=el('entity').value,from=el('start').value,to=el('end').value
+ el('body').hidden=true
+ catalog=(await call('/api/datasets')).filter(d=>d.entities.length)
+ el('selector').hidden=!catalog.length
+ if(!catalog.length){note('暂无观测。可导入虚构气温样例，或通过通用序列接口添加数据。');return}
+ options('dataset',catalog.map(d=>[d.dataset,d.metric+' · '+d.dataset]))
+ if(catalog.some(d=>d.dataset===prefer))el('dataset').value=prefer
+ configure()
+ if(keep && selected().entities.some(x=>x.entity===entity)){
+  el('entity').value=entity;el('start').value=from;el('end').value=to
+ }
+ await show()
+}
+async function show(){
+ el('body').hidden=true
+ const dataset=selected().dataset,entity=el('entity').value,asOf=el('version').value
+ const params=new URLSearchParams({dataset,entity,from:el('start').value,to:el('end').value})
+ if(asOf)params.set('asOf',asOf)
+ const data=await call('/api/series?'+params)
+ const detail='/api/series/'+dataset+'/revisions/'+data.revision
+ const h=await call(detail)
+ if(!asOf && selected().revision!==data.revision){
+  selected().revision=data.revision
+  versions(selected())
+ }
+ shown=data
+ params.set('asOf',data.revision)
+ text('metric',data.metric+' · '+entity+'（'+data.unit+'）')
+ text('badge','v'+data.revision)
+ text('source',data.source+' · '+data.from+' 至 '+data.to)
+ el('insights').replaceChildren()
+ for(const s of data.insights)add(el('insights'),'p',s)
+ text('rule',data.ruleVersion+' · SHA-256')
+ text('digest',data.digest);el('json').href='/api/series?'+params;el('detail').href=detail
+ text('history',(h.previousRevision?'v'+h.previousRevision+' → ':'')+'v'+h.revision+' · 全集变更 '+h.changed+' 条')
+ text('reason',h.reason);text('evidence','证据 · '+h.evidence)
+ const actors={'local-import':'本机导入','local-editor':'本机修订',migration:'旧版迁入'}
+ text('received',new Date(h.receivedAt).toLocaleString('zh-CN')+' · '+(actors[h.actor]||h.actor))
+ text('request',h.requestId+' / '+(h.requestHash||'无早期请求摘要'))
+ el('changes').replaceChildren()
+ const marked=new Set()
+ for(const c of h.changes){
+  if(c.entity===entity)marked.add(c.period)
+  add(el('changes'),'p',c.entity+' · '+c.period+'　'+(c.oldText??'新增')+' → '+c.newText)
+ }
+ el('points').replaceChildren()
+ for(const p of data.points){
+  const tr=add(el('points'),'tr','')
+  if(marked.has(p.period))tr.className='changed'
+  add(tr,'td',p.period);add(tr,'td',p.valueText??'缺失')
+  add(tr,'td',p.changeText===null?'—':(p.change>0?'+':'')+p.changeText)
+ }
+ el('edit').reset()
+ options('date',data.points.map(p=>[p.period,p.period+' · '+(p.valueText??'缺失')]))
+ el('edit').hidden=!!asOf
+ text('hint',asOf?'回放只读。切回最新版本后可修订。':'基于 v'+data.revision+' · '+entity+' · '+data.unit)
+ el('body').hidden=false
+ note(asOf?'正在回放固定版本 v'+data.revision:'当前版本 v'+data.revision)
+}
+el('demo').onclick=()=>run(async()=>{
+ const r=await call('/api/series/import',JSON.stringify(await call('/samples/weather.json')))
+ await load(r.dataset);note('样例新增 '+r.inserted+' 条，已有 '+r.unchanged+' 条。')
+})
+el('reload').onclick=()=>run(()=>load())
+el('dataset').onchange=()=>run(()=>{configure();return show()})
+el('entity').onchange=()=>run(()=>{resetWindow();return show()})
+el('version').onchange=()=>run(show)
+for(const id of ['start','end'])el(id).oninput=()=>{el('body').hidden=true}
+el('filters').onsubmit=e=>{e.preventDefault();run(show)}
+el('edit').onsubmit=e=>{
+ e.preventDefault()
+ run(async()=>{
+  const value=el('value').value.trim()
+  if(!/^-?(0|[1-9]\d*)(\.\d{1,8})?$/.test(value))throw Error('请输入十进制数，最多 8 位小数。')
+  const payload={expectedRevision:shown.revision,reason:el('why').value.trim(),
+    evidence:el('ref').value.trim(),points:[{entity:shown.entity,period:el('date').value,value}]}
+  // Preserve the exact decimal token and reuse the same key after a lost response.
+  const url='/api/series/'+shown.dataset+'/revisions'
+  const signature=url+JSON.stringify(payload)
+  if(pending?.signature!==signature)pending={signature,key:crypto.randomUUID()}
+  const body=JSON.stringify({...payload,requestId:pending.key})
+  const r=await call(url,body)
+  await load(shown.dataset,true)
+  note('已保存 v'+r.revision+'，变更 '+r.changed+' 条。')
+ })
+}
+run(()=>load())
+</script>
+</body>
+</html>

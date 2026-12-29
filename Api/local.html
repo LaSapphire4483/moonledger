@@ -25,7 +25,7 @@ details[open] summary{margin-bottom:12px}#copies{display:flex;gap:8px;flex-wrap:
 <aside>备份含当前账本的全部业务数据，包括原始证据和账号别名。文件未加密，请保存在受保护的本地目录，只恢复你信任的文件。校验只能检测损坏。</aside>
 <section><h2>保存当前快照</h2>
 <p>一次读取 PostgreSQL 中的游戏、来源、修订、卡池、年表、其他数据集与私人抽卡记录。每个副本单独导出。</p>
-<button class="primary" id="save">导出数据库备份</button> <small>格式 v1 · .mlbk · 最多 64 MiB</small>
+<button class="primary" id="save">导出数据库备份</button> <small>导出 v2 · 可恢复 v1 和 v2 · .mlbk · 最多 64 MiB</small>
 <output id="saved"></output></section>
 <section id="restore"><h2>恢复为独立副本</h2><p>先检查文件，再指定一个新名称。写入同一 PostgreSQL 的全新独立空间，当前账本保持原样。</p>
 <input type="file" id="file" accept=".mlbk"> <button id="check">校验备份</button>
@@ -77,20 +77,26 @@ function action(el,id,work){
  }
 }
 async function library(){
- const {copy,names}=await call('copies')
+ const {copy,names,legacy}=await call('copies')
  by('profile').textContent=copy?'副本 · '+copy.slice(7):'本机主账本'
  if(page!=='backups')return
  by('library').hidden=by('restore').hidden=!!copy
- by('copies').textContent=names.length?'':'还没有副本。'
+ by('copies').textContent=names.length+legacy.length?'':'还没有副本。'
+ for(const name of legacy){
+  const btn=document.createElement('button');btn.textContent='导出旧副本 '+name.slice(7)+'（请再恢复为新副本）'
+  action(btn,'feedback',out=>saveBackup(out,'legacy/'+name.slice(7)))
+  by('copies').append(btn)
+ }
  for(const name of names){
   const btn=document.createElement('button');btn.textContent='打开 '+name.slice(7)
   action(btn,'feedback',async()=>{const {url}=await call('open/'+name.slice(7),'');location.assign(url+'/')})
   by('copies').append(btn)
  }
 }
-action(by('save'),'saved',async out=>{
+action(by('save'),'saved',out=>saveBackup(out,'export'))
+async function saveBackup(out,path){
  const file=window.showSaveFilePicker?await showSaveFilePicker({suggestedName:'MoonLedger-'+new Date().toISOString().replace(/[:.]/g,'-')+'.mlbk'}):null
- const blob=await (await call('export','',{},true)).blob()
+ const blob=await (await call(path,'',{},true)).blob()
  const hash=await blob.slice(0,64).text()
  if(file){
   const dest=await file.createWritable()
@@ -99,7 +105,7 @@ action(by('save'),'saved',async out=>{
   const link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download='MoonLedger-'+hash.slice(0,12)+'.mlbk';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),60000)
  }
  out.textContent=(file?'已保存 '+file.name:'已请求浏览器下载，请检查下载目录。')+'\nSHA-256（内容） '+hash
-})
+}
 let checked=null
 function clearCheck(){checked=null;by('confirm').hidden=true;by('manifest').textContent='';by('feedback').textContent=''}
 by('file').onchange=clearCheck
@@ -113,6 +119,7 @@ action(by('check'),'feedback',async out=>{
  const c=info.counts
  by('manifest').textContent=[info.format+' · PostgreSQL '+info.postgres+' · '+new Date(info.createdUtc).toLocaleString(),
  '归档 '+c.analysis_archive+' · 流水观测 '+c.observations+' · 修订 '+c.revisions+' · 来源冲突 '+c.import_conflicts,
+ '序列点 '+c.series_points+' · '+(c.series_revisions===undefined?'旧文件将以现有点建立基线，早期历史未知':'序列修订 '+c.series_revisions+' · 历史点 '+c.series_point_versions),
  '模型发布 '+c.llm_releases+' · 节点 '+c.llm_milestones+' · 抽卡 '+c.pull_entries,'SHA-256 '+info.hash].join('\n')
  by('confirm').hidden=false;out.textContent='文件校验通过。'
 })

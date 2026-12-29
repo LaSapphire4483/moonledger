@@ -10,7 +10,7 @@
     <EmbeddedResource Include="../samples/weather.json" LogicalName="Api.samples.weather.json" />
     <PackageReference Include="Npgsql" Version="10.0.4" />
     <EmbeddedResource Include="schema.sql;pulls.sql;local.html" />
-    <EmbeddedResource Include="llm.sql;llm.html;analysis.html;analysis.sql;series.sql;banners.sql" />
+    <EmbeddedResource Include="llm.sql;llm.html;analysis.html;analysis.sql;series.sql;series_versions.sql;series.html;banners.sql" />
     <EmbeddedResource Include="../samples/trends.json;../samples/pools.json;../samples/models.json" LogicalName="Api.%(Filename)%(Extension)" />
     <EmbeddedResource Include="console.html" />
     <EmbeddedResource Include="../samples/01.csv;../samples/02.csv;../samples/03.csv;../samples/template.csv" Link="samples/%(Filename)%(Extension)" />
