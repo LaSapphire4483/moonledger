@@ -116,79 +116,89 @@ python Tests/batch_browser.py
 
 ## 模型发布日期对照表
 
-以下 69 行按 2026 年 12 月 31 日计算，发布当天为第 0 天。原有记录沿用 12 月 16 日年表的收录口径，日期可能指公布、预览或上线。新增记录采用厂商注明的首次公开发布日，并标注预览或受限开放情况。同日部分型号合并展示。此表仅供查阅，不会导入演示数据库。
+以下 79 行按 2027 年 1 月 1 日计算，发布当天为第 0 天。原有记录沿用 12 月 16 日年表的收录口径，日期可能指公布、预览或上线。新增记录采用厂商注明的首次公开发布日，并标注预览或受限开放情况。同日部分型号合并展示。此表仅供查阅，不会导入演示数据库。
 
-| 模型 | 发布日期 | 截至 2026-12-31 已发布 |
+| 模型 | 发布日期 | 截至 2027-01-01 已发布 |
 | --- | --- | ---: |
-| [LLaDA3.0-Air-Preview](https://huggingface.co/inclusionAI/LLaDA3.0-Air-Preview)（开放权重预览） | 2026-12-30 | 1 天 |
-| [Qwen-Audio-4-Live](https://docs.modelstudio.console.alibabacloud.com/zh/model-studio/newly-released-models?cb=3)（全双工语音对话模型，复杂任务委托后台模型） | 2026-12-30 | 1 天 |
-| [Uni-Merge-Qwen3.5-9B-Embodied-9in1](https://huggingface.co/inclusionAI/Uni-Merge-Qwen3.5-9B-Embodied-9in1)（具身视觉语言融合模型） | 2026-12-30 | 1 天 |
-| [Marlin-4B](https://huggingface.co/SimeronAI/Marlin-4B) | 2026-12-29 | 2 天 |
-| [Marlin-9B](https://huggingface.co/SimeronAI/Marlin-9B) | 2026-12-29 | 2 天 |
-| [Marlin-4B-Dory](https://huggingface.co/SimeronAI/Marlin-4B-Dory) | 2026-12-29 | 2 天 |
-| [sci-llm-jp-4-8b-thinking](https://llmc.nii.ac.jp/en/llm-jp/blog/sci-llm-jp-4-8b-thinking/)（科研推理模型） | 2026-12-28 | 3 天 |
-| [DM1-Flash](https://github.com/dexmal/opendm)（具身视觉语言推理模型） | 2026-12-28 | 3 天 |
-| [LLaDA3.0-Live](https://www.inclusion-ai.org/LLaDA-Research/blog/llada3-live/)（全双工中英对话模型，复杂任务委托外部智能体） | 2026-12-28 | 3 天 |
-| [Uni-Merge-Qwen4-35B-A3B-General-10in1](https://huggingface.co/inclusionAI/Uni-Merge-Qwen4-35B-A3B-General-10in1)（通用多模态融合模型） | 2026-12-27 | 4 天 |
-| [AmphionLive-1.1-9B](https://github.com/AmphionTeam/AmphionLive)（在线演示预览） | 2026-12-26 | 5 天 |
-| [Ling-3.3-flash](https://huggingface.co/inclusionAI/Ling-3.3-flash) | 2026-12-25 | 6 天 |
-| [llm-jp-4.2-8b-thinking](https://llmc.nii.ac.jp/topics/llm-jp-4-2-8b/) | 2026-12-25 | 6 天 |
-| [LLM-jp-Live-v1](https://www.nii.ac.jp/news/release/2026/1225-2.html)（全双工日语对话模型） | 2026-12-25 | 6 天 |
-| [Hy4.1 flash](https://hunyuan.tencent.com/model/hy-model/update-log) | 2026-12-24 | 7 天 |
-| [Loyal Puli 1.5](https://loyal.ai/puli1.5)（基于 Muse Glimmer 1.5 30B 的三值模型） | 2026-12-24 | 7 天 |
-| [MiniCPM-o 5.5](https://github.com/OpenBMB/MiniCPM-o#news)（API 开放） | 2026-12-23 | 8 天 |
-| [Gemini Helium for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/release-notes)（仅限 Fairwind 计划获批用户） | 2026-12-23 | 8 天 |
-| [Laser Blue](https://laser.fortytwo.network/)（基于 DeepSeek V4.1 Flash 1214 的后训练模型） | 2026-12-23 | 8 天 |
-| [Nemotron-Labs Dory2.0 4B](https://research.nvidia.com/labs/nemotron/dory2.0/) | 2026-12-22 | 9 天 |
-| [Claude Opus 5.6](https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6) | 2026-12-21 | 10 天 |
-| [Claude Sonnet 5.6](https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6) | 2026-12-21 | 10 天 |
-| [GPT-Ada](https://deploymentsafety.openai.com/gpt-ada)（仅限受邀企业预览） | 2026-12-21 | 10 天 |
-| [GPT-6.2 Cyber](https://openai.com/index/introducing-gpt-6-2-cyber/)（仅限部分 Daybreak Red 客户） | 2026-12-21 | 10 天 |
-| [SubQ Savant 1.5](https://subq.ai/subq-savant-1-5) | 2026-12-21 | 10 天 |
-| [Kimi K3.2 Flash](https://www.kimi.com/code/docs/kimi-code/whats-new.html)（Kimi Code 首次上线） | 2026-12-21 | 10 天 |
-| [GPT-Live-1.2](https://openai.com/index/introducing-gpt-live-1-2/) | 2026-12-18 | 13 天 |
-| [Gemini Helium](https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium/) | 2026-12-18 | 13 天 |
-| [Muse Glimmer 1.5](https://research.meta.ai/blog/muse-glimmer-1-5) | 2026-12-18 | 13 天 |
-| [LongCat-2.6-Flash-Preview](https://longcat.chat/platform/docs/zh/ChangeLog.html)（公开预览） | 2026-12-18 | 13 天 |
-| [INTELLECT-4](https://www.primeintellect.ai/blog/intellect-4) | 2026-12-18 | 13 天 |
-| [Nemotron-Labs Cascade-3-30B-A3B](https://research.nvidia.com/labs/nemotron/nemotron-cascade-3/) | 2026-12-18 | 13 天 |
-| [Mistral 5 Nano](https://mistral.ai/news/mistral-5/)（公开预览） | 2026-12-17 | 14 天 |
-| [Mistral 5 Flash](https://mistral.ai/news/mistral-5/)（公开预览） | 2026-12-17 | 14 天 |
-| [Inkling Interaction](https://thinkingmachines.ai/news/inkling-interaction/)（美国地区预览，API 仅向部分合作伙伴开放） | 2026-12-17 | 14 天 |
-| [Granite Switch 4.2 8B Preview](https://huggingface.co/ibm-granite/granite-switch-4.2-preview)（公开预览） | 2026-12-17 | 14 天 |
-| [Relic-Y2K-20B-Chat](https://www.gr.inc/releases/relic)（知识截止于 1999 年末的研究模型） | 2026-12-17 | 14 天 |
-| [Testo-3B](https://pleias.ai/blog/testo)（研究预览） | 2026-12-17 | 14 天 |
-| [Muse Realtime Voice](https://research.meta.ai/blog/muse-realtime-voice)（实时语音对话模型，复杂任务委托文本模型） | 2026-12-17 | 14 天 |
-| [Gemini Live 1](https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-live-duplex-1/) | 2026-12-16 | 15 天 |
-| [Gemini Live Duplex 1](https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-live-duplex-1/)（通过 v1beta API 开放） | 2026-12-16 | 15 天 |
-| [Gemini Titanium](https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-titanium-frontier-cyber-defense/)（仅限获批合作伙伴） | 2026-12-16 | 15 天 |
-| [edama-petit-0.1-31b-a3b](https://third-intelligence.com/ja/posts/edama-petit-0-1-31b-a3b-preview)（研究预览） | 2026-12-16 | 15 天 |
-| [Perplexity Hydra 1 Flash](https://www.perplexity.ai/en-GB/hub/blog/hydra-multi-agent-rl-for-research)（研究智能体模型） | 2026-12-16 | 15 天 |
-| [MolmoWeb 2 2B](https://allenai.org/blog/molmoweb2)（视觉网页智能体模型） | 2026-12-16 | 15 天 |
-| [AmphionLive-VoiceControl-9B](https://github.com/AmphionTeam/AmphionLive)（语音交互与文本工具调用） | 2026-12-16 | 15 天 |
-| [Fugu Max v2](https://sakana.ai/sakana-code-release/)（编程与智能体编排模型） | 2026-12-15 | 16 天 |
-| [Doubao-Seed-2.2-turbo](https://ark.volcengine.com/region:cn-beijing/model/detail?name=doubao-seed-2-2-turbo) | 2026-12-15 | 16 天 |
-| [Coze-2.2-turbo](https://console.volcengine.com/ark/region:cn-beijing/model/detail?name=coze-2-2-turbo) | 2026-12-15 | 16 天 |
-| DeepSeek V4.1 Flash 1214 | 2026-12-14 | 17 天 |
-| GPT-6.3 Astra | 2026-12-11 | 20 天 |
-| MiniMax M4 | 2026-12-03 | 28 天 |
-| GLM-5.4 | 2026-11-23 | 38 天 |
-| Gemini 4 Neon | 2026-11-18 | 43 天 |
-| GPT-6.2 Astra / Sol | 2026-11-17 | 44 天 |
-| Qwen4-Max | 2026-11-16 | 45 天 |
-| Gemini 4 Hydrogen | 2026-11-12 | 49 天 |
-| Claude Fable 5.2 / Mythos 5.2 | 2026-11-09 | 52 天 |
-| Gemini 4 Carbon | 2026-10-28 | 64 天 |
-| GPT-6.1 Terra | 2026-10-26 | 66 天 |
-| Kimi K3.1 Pro | 2026-10-23 | 69 天 |
-| GPT-6.1 Sol | 2026-09-29 | 93 天 |
-| Claude Sonnet 5.5 | 2026-09-28 | 94 天 |
-| GPT-6 Sol / Luna | 2026-09-22 | 100 天 |
-| Claude Opus 5.5 | 2026-09-22 | 100 天 |
-| GPT-6 Astra | 2026-09-03 | 119 天 |
-| Claude Fable 5.1 | 2026-09-01 | 121 天 |
-| Claude Opus 5 | 2026-07-24 | 160 天 |
-| Claude Fable 5 | 2026-06-09 | 205 天 |
+| [Grok 5 Beta](https://spacexsi.com/news/grok-5)（申请制 Beta 预览，受限开放） | 2026-12-31 | 1 天 |
+| [Agnes 3.1 Flash](https://huggingface.co/Agnes-AI/Agnes-3.1-Flash)（开放权重多模态模型） | 2026-12-31 | 1 天 |
+| [Agnes 3.1 Pro](https://huggingface.co/Agnes-AI/Agnes-3.1-Pro)（开放权重多模态模型） | 2026-12-31 | 1 天 |
+| [River-1-Base](https://river.ai/river-1-base)（开放权重基座模型，未经指令微调） | 2026-12-31 | 1 天 |
+| [LLaDA3.0-Air-Preview](https://huggingface.co/inclusionAI/LLaDA3.0-Air-Preview)（开放权重预览） | 2026-12-30 | 2 天 |
+| [Qwen-Audio-4-Live](https://docs.modelstudio.console.alibabacloud.com/zh/model-studio/newly-released-models?cb=3)（全双工语音对话模型，复杂任务委托后台模型） | 2026-12-30 | 2 天 |
+| [Uni-Merge-Qwen3.5-9B-Embodied-9in1](https://huggingface.co/inclusionAI/Uni-Merge-Qwen3.5-9B-Embodied-9in1)（具身视觉语言融合模型） | 2026-12-30 | 2 天 |
+| [Xing4.1-Flash](https://huggingface.co/XingChen-AGI/Xing4.1-Flash)（开放权重编程与智能体模型） | 2026-12-30 | 2 天 |
+| [Marlin-4B](https://huggingface.co/SimeronAI/Marlin-4B) | 2026-12-29 | 3 天 |
+| [Marlin-9B](https://huggingface.co/SimeronAI/Marlin-9B) | 2026-12-29 | 3 天 |
+| [Marlin-4B-Dory](https://huggingface.co/SimeronAI/Marlin-4B-Dory) | 2026-12-29 | 3 天 |
+| [sci-llm-jp-4-8b-thinking](https://llmc.nii.ac.jp/en/llm-jp/blog/sci-llm-jp-4-8b-thinking/)（科研推理模型） | 2026-12-28 | 4 天 |
+| [DM1-Flash](https://github.com/dexmal/opendm)（具身视觉语言推理模型） | 2026-12-28 | 4 天 |
+| [LLaDA3.0-Live](https://www.inclusion-ai.org/LLaDA-Research/blog/llada3-live/)（全双工中英对话模型，复杂任务委托外部智能体） | 2026-12-28 | 4 天 |
+| [Nipux Blitz-1](https://www.nipux.com/blog/blitz-1)（扩散式语言模型） | 2026-12-28 | 4 天 |
+| [Uni-Merge-Qwen4-35B-A3B-General-10in1](https://huggingface.co/inclusionAI/Uni-Merge-Qwen4-35B-A3B-General-10in1)（通用多模态融合模型） | 2026-12-27 | 5 天 |
+| [AmphionLive-1.1-9B](https://github.com/AmphionTeam/AmphionLive)（在线演示预览） | 2026-12-26 | 6 天 |
+| [Ling-3.3-flash](https://huggingface.co/inclusionAI/Ling-3.3-flash) | 2026-12-25 | 7 天 |
+| [llm-jp-4.2-8b-thinking](https://llmc.nii.ac.jp/topics/llm-jp-4-2-8b/) | 2026-12-25 | 7 天 |
+| [LLM-jp-Live-v1](https://www.nii.ac.jp/news/release/2026/1225-2.html)（全双工日语对话模型） | 2026-12-25 | 7 天 |
+| [Hy4.1 flash](https://hunyuan.tencent.com/model/hy-model/update-log) | 2026-12-24 | 8 天 |
+| [Loyal Puli 1.5](https://loyal.ai/puli1.5)（基于 Muse Glimmer 1.5 30B 的三值模型） | 2026-12-24 | 8 天 |
+| [MiniCPM-o 5.5](https://github.com/OpenBMB/MiniCPM-o#news)（API 开放） | 2026-12-23 | 9 天 |
+| [Gemini Helium for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/release-notes)（仅限 Fairwind 计划获批用户） | 2026-12-23 | 9 天 |
+| [Laser Blue](https://laser.fortytwo.network/)（基于 DeepSeek V4.1 Flash 1214 的后训练模型） | 2026-12-23 | 9 天 |
+| [Nemotron-Labs Dory2.0 4B](https://research.nvidia.com/labs/nemotron/dory2.0/) | 2026-12-22 | 10 天 |
+| [Claude Opus 5.6](https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6) | 2026-12-21 | 11 天 |
+| [Claude Sonnet 5.6](https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6) | 2026-12-21 | 11 天 |
+| [GPT-Ada](https://deploymentsafety.openai.com/gpt-ada)（仅限受邀企业预览） | 2026-12-21 | 11 天 |
+| [GPT-6.2 Cyber](https://openai.com/index/introducing-gpt-6-2-cyber/)（仅限部分 Daybreak Red 客户） | 2026-12-21 | 11 天 |
+| [SubQ Savant 1.5](https://subq.ai/subq-savant-1-5) | 2026-12-21 | 11 天 |
+| [Kimi K3.2 Flash](https://www.kimi.com/code/docs/kimi-code/whats-new.html)（Kimi Code 首次上线） | 2026-12-21 | 11 天 |
+| [FineRich-4B](https://huggingface.co/inclusionAI/finerich_4B)（富文本图像理解与视觉问答） | 2026-12-21 | 11 天 |
+| [FineRich-8B](https://huggingface.co/inclusionAI/finerich_8B)（富文本图像理解与视觉问答） | 2026-12-21 | 11 天 |
+| [FineRich-27B](https://huggingface.co/inclusionAI/finerich_27B)（富文本图像理解与视觉问答） | 2026-12-21 | 11 天 |
+| [GPT-Live-1.2](https://openai.com/index/introducing-gpt-live-1-2/) | 2026-12-18 | 14 天 |
+| [Gemini Helium](https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium/) | 2026-12-18 | 14 天 |
+| [Muse Glimmer 1.5](https://research.meta.ai/blog/muse-glimmer-1-5) | 2026-12-18 | 14 天 |
+| [LongCat-2.6-Flash-Preview](https://longcat.chat/platform/docs/zh/ChangeLog.html)（公开预览） | 2026-12-18 | 14 天 |
+| [INTELLECT-4](https://www.primeintellect.ai/blog/intellect-4) | 2026-12-18 | 14 天 |
+| [Nemotron-Labs Cascade-3-30B-A3B](https://research.nvidia.com/labs/nemotron/nemotron-cascade-3/) | 2026-12-18 | 14 天 |
+| [GPT-Live-1.2 Quip](https://deploymentsafety.openai.com/gpt-live-1-2)（Free/Go 语音对话模型，未开放 API） | 2026-12-18 | 14 天 |
+| [Mistral 5 Nano](https://mistral.ai/news/mistral-5/)（公开预览） | 2026-12-17 | 15 天 |
+| [Mistral 5 Flash](https://mistral.ai/news/mistral-5/)（公开预览） | 2026-12-17 | 15 天 |
+| [Inkling Interaction](https://thinkingmachines.ai/news/inkling-interaction/)（美国地区预览，API 仅向部分合作伙伴开放） | 2026-12-17 | 15 天 |
+| [Granite Switch 4.2 8B Preview](https://huggingface.co/ibm-granite/granite-switch-4.2-preview)（公开预览） | 2026-12-17 | 15 天 |
+| [Relic-Y2K-20B-Chat](https://www.gr.inc/releases/relic)（知识截止于 1999 年末的研究模型） | 2026-12-17 | 15 天 |
+| [Testo-3B](https://pleias.ai/blog/testo)（研究预览） | 2026-12-17 | 15 天 |
+| [Muse Realtime Voice](https://research.meta.ai/blog/muse-realtime-voice)（实时语音对话模型，复杂任务委托文本模型） | 2026-12-17 | 15 天 |
+| [Gemini Live 1](https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-live-duplex-1/) | 2026-12-16 | 16 天 |
+| [Gemini Live Duplex 1](https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-live-duplex-1/)（通过 v1beta API 开放） | 2026-12-16 | 16 天 |
+| [Gemini Titanium](https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-titanium-frontier-cyber-defense/)（仅限获批合作伙伴） | 2026-12-16 | 16 天 |
+| [edama-petit-0.1-31b-a3b](https://third-intelligence.com/ja/posts/edama-petit-0-1-31b-a3b-preview)（研究预览） | 2026-12-16 | 16 天 |
+| [Perplexity Hydra 1 Flash](https://www.perplexity.ai/en-GB/hub/blog/hydra-multi-agent-rl-for-research)（研究智能体模型） | 2026-12-16 | 16 天 |
+| [MolmoWeb 2 2B](https://allenai.org/blog/molmoweb2)（视觉网页智能体模型） | 2026-12-16 | 16 天 |
+| [AmphionLive-VoiceControl-9B](https://github.com/AmphionTeam/AmphionLive)（语音交互与文本工具调用） | 2026-12-16 | 16 天 |
+| [Fugu Max v2](https://sakana.ai/sakana-code-release/)（编程与智能体编排模型） | 2026-12-15 | 17 天 |
+| [Doubao-Seed-2.2-turbo](https://ark.volcengine.com/region:cn-beijing/model/detail?name=doubao-seed-2-2-turbo) | 2026-12-15 | 17 天 |
+| [Coze-2.2-turbo](https://console.volcengine.com/ark/region:cn-beijing/model/detail?name=coze-2-2-turbo) | 2026-12-15 | 17 天 |
+| DeepSeek V4.1 Flash 1214 | 2026-12-14 | 18 天 |
+| GPT-6.3 Astra | 2026-12-11 | 21 天 |
+| MiniMax M4 | 2026-12-03 | 29 天 |
+| GLM-5.4 | 2026-11-23 | 39 天 |
+| Gemini 4 Neon | 2026-11-18 | 44 天 |
+| GPT-6.2 Astra / Sol | 2026-11-17 | 45 天 |
+| Qwen4-Max | 2026-11-16 | 46 天 |
+| Gemini 4 Hydrogen | 2026-11-12 | 50 天 |
+| Claude Fable 5.2 / Mythos 5.2 | 2026-11-09 | 53 天 |
+| Gemini 4 Carbon | 2026-10-28 | 65 天 |
+| GPT-6.1 Terra | 2026-10-26 | 67 天 |
+| Kimi K3.1 Pro | 2026-10-23 | 70 天 |
+| GPT-6.1 Sol | 2026-09-29 | 94 天 |
+| Claude Sonnet 5.5 | 2026-09-28 | 95 天 |
+| GPT-6 Sol / Luna | 2026-09-22 | 101 天 |
+| Claude Opus 5.5 | 2026-09-22 | 101 天 |
+| GPT-6 Astra | 2026-09-03 | 120 天 |
+| Claude Fable 5.1 | 2026-09-01 | 122 天 |
+| Claude Opus 5 | 2026-07-24 | 161 天 |
+| Claude Fable 5 | 2026-06-09 | 206 天 |
 
 要查看当前天数，请在导入自用快照后打开 [LLM 年表](http://127.0.0.1:5187/llm) 的「发布记录」。
 
