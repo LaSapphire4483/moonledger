@@ -17,6 +17,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\start.ps1
 4. 试试「模拟·月光航邮」缺少 3 月的情况。浅色虚线连接已有节点，3 月仍为空。区间使用算术中点，保留上下界。只给最高值的记录用菱形标识，不与单值混算。不同来源、口径及未解决冲突不会跨接或计算环比。
 5. 顶栏的 [LLM 年表](http://127.0.0.1:5187/llm) 可按年、厂商、名称和日期查询。发布记录按北京时间自动计算距今天数，月段保留原精度。也可直接查看[模型发布日期对照表](#模型发布日期对照表)。不同目录的年度统计不可相加，开放权重属于对应总数的一部分。
 6. [数据工作台](http://127.0.0.1:5187/console) 的「导入三个月虚构样例」可测试录入、月榜和修订历史。工作台批次与首页预置图表示例分开存储。先导入批次再查月榜或公司产品构成。公司占比仅以已覆盖、同口径、有归属的记录为准。
+7. 从工作台进入[序列回放](http://127.0.0.1:5187/console/series)，导入虚构气温。把 2025 年 2 月改为 11.5 ℃，填好理由和证据后保存。切换 v1 与 v2，查看前后值和逐月差值。详见[序列修订和复查](SERIES.md)。
 
 按 Ctrl+C 停止应用。下列命令分开使用。
 
@@ -37,7 +38,9 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\start.ps1 -Test
 2. 选择自己保存的 .mlbk，点「校验备份」，核对时间、行数和 SHA-256。可直接取消。输入新名称，如 check_01，确认后在本机副本列表打开。主账本与各副本独立保存，打开副本后请核对顶栏标记。可用浏览器后退回主账本。重启后从主账本重新打开副本。一次运行最多打开 4 个副本。
 3. 如果迁移到新电脑，先用同版程序创建空数据库，再在新电脑按第 2 步恢复。恢复目标是该 PostgreSQL 数据库中新建的 mlcopy_ 前缀 schema。当前角色需要 CREATE 权限。同名空间一律拒绝，失败事务回滚。没有自动替换主账本、删除副本或自动同步。
 
-这是应用级 PostgreSQL 逻辑备份。v1 在一个 REPEATABLE READ 只读事务中读取当前账本 22 张业务表，包括证据引用、历史修订、LLM、通用时间序列与抽卡。恢复按内置结构建表，逐表比对完整行集合，重新设置自增序列。未知表会阻止导出。单份限制 64 MiB，文件首行是后续 UTF-8 JSON 的 SHA-256。文件未加密，校验和不验证作者，请仅恢复可信本机文件。不要上传或提交到 Git。它不含数据库登录配置、其他副本、外部截图文件、服务角色或数据库集群配置。需要集群级备份时请使用 PostgreSQL 官方工具。
+这是应用级 PostgreSQL 逻辑备份。v2 在一个 REPEATABLE READ 只读事务中读取当前账本 24 张业务表，包括证据引用、历史修订、LLM、通用时间序列与抽卡。恢复按内置结构建表，逐表比对完整行集合，重新设置自增序列。未知表会阻止导出。单份限制 64 MiB，文件首行是后续 UTF-8 JSON 的 SHA-256。文件未加密，校验和不验证作者，请仅恢复可信本机文件。不要上传或提交到 Git。它不含数据库登录配置、其他副本、外部截图文件、服务角色或数据库集群配置。需要集群级备份时请使用 PostgreSQL 官方工具。
+
+**兼容范围**  本版可将公开版 MoonLedger/1 的 22 表备份恢复到新副本，核对原表后再建立通用序列基线。旧副本可在列表单独导出后重新恢复。旧程序不能读取 MoonLedger/2。试用请全新解压、使用独立数据库，不要复制旧配置或连接自用库。启动时会自动升级所连接的主账本，不能让旧程序继续写入升级后的库。私人扩展结构未经测试。
 
 ## 私人抽卡账本
 
@@ -51,7 +54,7 @@ game,account,kind,pool,draw_id,drawn,item,hit
 
 每抽一行。v1 以游戏、账号别名、类型、具体池、固定抽卡编号共同识别，同键同内容跳过，不同内容整批拒绝。手填后再导入请沿用同一编号，跨期同名池请在池名中注明期次。每批最多 5000 抽，单个文件不超过 3.5 MB，出货按自己标记的 1 计数。四项筛选作用于全部汇总，明细只看最近 100 行。未验证历史完整性与保底规则，不推算歪或保底。不要输入登录信息。
 
-浏览器回归仅在一次性模拟数据库运行。启动带模拟数据的首页后依次执行 `python Tests/demo_browser.py`、`python Tests/batch_browser.py`、`python Tests/local_browser.py`。最后一项会保留测试副本以便核对。
+浏览器回归仅在一次性模拟数据库运行。启动带模拟数据的首页后依次执行 `python Tests/demo_browser.py`、`python Tests/batch_browser.py`、`python Tests/local_browser.py`、`python Tests/series_browser.py`。后两项会保留测试副本以便核对。
 
 ## 用自己的资料
 
@@ -100,7 +103,7 @@ dotnet run --project Tests --no-build
 dotnet run --project Api --no-build -- --archive
 ```
 
-可选的浏览器回归需要 Python、Playwright 和 Chromium。在另一个终端运行以下命令，后两项会向演示库写入模拟月榜。
+可选的浏览器回归需要 Python、Playwright 和 Chromium。请仅在全新的一次性演示库启动后，另开终端按顺序运行。测试会写入模拟记录并创建恢复副本。
 
 ```sh
 python -m pip install playwright
@@ -108,6 +111,8 @@ python -m playwright install chromium
 python Tests/demo_browser.py
 python Tests/browser.py
 python Tests/batch_browser.py
+python Tests/local_browser.py
+python Tests/series_browser.py
 ```
 
 ## 持续维护方向

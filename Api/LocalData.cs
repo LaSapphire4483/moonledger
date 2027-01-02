@@ -8,18 +8,21 @@ using Npgsql;
 
 static partial class LocalData
 {
-    public static string Definitions => string.Join("\n", new[] {
+    public static string Definitions => LegacyDefinitions + "\n" + Program.Asset("series_versions.sql");
+    static string LegacyDefinitions => string.Join("\n", new[] {
         "schema.sql","series.sql","analysis.sql","banners.sql","llm.sql","pulls.sql"
     }.Select(Program.Asset));
 
     // This sequence is also the foreign-key restore order. Never execute SQL supplied by a file.
-    static readonly string[] Tables = [
+    static readonly string[] LegacyTables = [
         "scopes","games","game_names","batches","revisions","observations","company_assignments",
         "import_conflicts","series_datasets","series_points","analysis_archive","archive_before32",
         "archive_loads","revenue_audits","banner_games","banner_events","banner_studies",
         "llm_metadata","llm_releases","llm_milestones","llm_annual","pull_entries"
     ];
-    const string Format = "MoonLedger/1";
+    static readonly string[] Tables = [..LegacyTables, "series_revisions", "series_point_versions"];
+    const string LegacyFormat = "MoonLedger/1";
+    const string Format = "MoonLedger/2";
     const int Limit = 64 * 1024 * 1024;
     const string CopyPattern = "^mlcopy_[a-z][a-z0-9_]{0,30}$";
     record Snapshot(string Format, DateTimeOffset CreatedUtc, string Postgres, Dictionary<string,JsonElement> Tables);
@@ -32,22 +35,29 @@ static partial class LocalData
         return command;
     }
 
-    static async Task CheckTables(NpgsqlConnection c)
+    static async Task CheckTables(NpgsqlConnection c, string[] expected)
     {
         await using var q=Command(c,"select array_agg(tablename::text) from pg_tables where schemaname=current_schema()");
-        if (await q.ExecuteScalarAsync() is not string[] names || !Tables.ToHashSet().SetEquals(names))
+        if (await q.ExecuteScalarAsync() is not string[] names || !expected.ToHashSet().SetEquals(names))
             throw new InputError("当前表结构与备份版本不匹配，已停止以免遗漏数据。",409);
     }
 
-    static async Task<IResult> Export(NpgsqlDataSource db,CancellationToken ct)
+    static async Task<IResult> Export(NpgsqlDataSource db,CancellationToken ct,string? legacy = null)
     {
         await using var c=await db.OpenConnectionAsync(ct);
         await using var tx=await c.BeginTransactionAsync(IsolationLevel.RepeatableRead,ct);
         await using var readOnly=Command(c,"set transaction read only; set local time zone 'UTC'");
         await readOnly.ExecuteNonQueryAsync(ct);
-        await CheckTables(c);
-        var snapshot=new Snapshot(Format,DateTimeOffset.UtcNow,c.ServerVersion,new());
-        foreach(var table in Tables)
+        var tables = legacy == null ? Tables : LegacyTables;
+        if (legacy != null)
+        {
+            // Target has passed Target() and the owner/format check. Never upgrade a sibling in place.
+            await using var select = Command(c, $"set local search_path to \"{legacy}\"");
+            await select.ExecuteNonQueryAsync(ct);
+        }
+        await CheckTables(c, tables);
+        var snapshot=new Snapshot(legacy == null ? Format : LegacyFormat,DateTimeOffset.UtcNow,c.ServerVersion,new());
+        foreach(var table in tables)
         {
             await using var q=Command(c,$"select coalesce(jsonb_agg(to_jsonb(t)),'[]')::text from {table} t");
             snapshot.Tables.Add(table,JsonSerializer.Deserialize<JsonElement>((string)(await q.ExecuteScalarAsync(ct))!));
@@ -74,7 +84,8 @@ static partial class LocalData
         try
         {
             var data=JsonSerializer.Deserialize<Snapshot>(bytes.AsSpan(65));
-            if(data?.Format==Format && data.Tables!=null && Tables.ToHashSet().SetEquals(data.Tables.Keys)
+            if(data?.Format is Format or LegacyFormat && data.Tables!=null
+                && (data.Format == Format ? Tables : LegacyTables).ToHashSet().SetEquals(data.Tables.Keys)
                 && data.Tables.Values.All(e=>e.ValueKind==JsonValueKind.Array)) return (data,hash);
         }
         catch(JsonException) {}
@@ -85,17 +96,19 @@ static partial class LocalData
     {
         await using var c=await db.OpenConnectionAsync(ct);
         await using var tx=await c.BeginTransactionAsync(ct);
+        bool legacy = data.Format == LegacyFormat;
+        var tables = legacy ? LegacyTables : Tables;
         // CREATE without IF NOT EXISTS is the atomic reservation. No writes to the source schema.
         await using var init=Command(c,$"""
             create schema "{target}";
             comment on schema "{target}" is '{Format}';
             set local search_path to "{target}";
             set local time zone 'UTC';
-            {Definitions}
+            {(legacy ? LegacyDefinitions : Definitions)}
             """);
         await init.ExecuteNonQueryAsync(ct);
-        await CheckTables(c);
-        foreach(var table in Tables)
+        await CheckTables(c,tables);
+        foreach(var table in tables)
         {
             var rows=data.Tables[table].GetRawText();
             await using var insert=Command(c,$"""
@@ -118,6 +131,36 @@ static partial class LocalData
                 await reset.ExecuteNonQueryAsync(ct);
             }
         }
+        if (legacy)
+        {
+            await using var migrate = Command(c,Program.Asset("series_versions.sql"));
+            await migrate.ExecuteNonQueryAsync(ct);
+            await CheckTables(c,Tables);
+        }
+        // Equality with the file alone cannot detect a stale projection in a rehashed backup.
+        await using var consistency = Command(c,"""
+            with latest as (
+                select distinct on(dataset,entity,period) dataset,entity,period,value
+                from series_point_versions order by dataset,entity,period,revision desc
+            )
+            select exists(
+                select from latest full join series_points p using(dataset,entity,period)
+                    where latest.value is distinct from p.value
+                union all
+                select from series_datasets d left join series_revisions h using(dataset)
+                    group by d.dataset having d.current_revision<>count(h.revision)
+                        or d.current_revision<>coalesce(max(h.revision),0)
+                union all
+                select from series_revisions h left join series_point_versions v using(dataset,revision)
+                    group by h.dataset,h.revision having h.changed<>count(v.value)
+                union all
+                select from series_point_versions v join series_datasets d using(dataset)
+                    where period not between date '1900-01-01' and date '2199-12-31'
+                       or (grain='month' and extract(day from period)<>1)
+            )
+            """);
+        if (await consistency.ExecuteScalarAsync(ct) is true)
+            throw new InputError("序列版本、变更行数或最新值不一致，已回滚。");
         ct.ThrowIfCancellationRequested();
         await tx.CommitAsync(CancellationToken.None);
     }
@@ -129,7 +172,7 @@ static partial class LocalData
         return target;
     }
 
-    static async Task<string[]> Copies(NpgsqlDataSource db)
+    static async Task<string[]> Copies(NpgsqlDataSource db,string format=Format)
     {
         await using var cmd=db.CreateCommand("""
             select coalesce(array_agg(nspname::text order by nspname),'{}') from pg_namespace n
@@ -138,16 +181,17 @@ static partial class LocalData
               and exists (select from pg_class where relnamespace=n.oid and relname='pull_entries' and relkind='r')
             """);
         cmd.Parameters.AddWithValue(CopyPattern);
-        cmd.Parameters.AddWithValue(Format);
+        cmd.Parameters.AddWithValue(format);
         return (string[])(await cmd.ExecuteScalarAsync())!;
     }
 
     public static void Map(WebApplication app,string? copy,Func<string,Task<WebApplication>> build)
     {
         app.Use(async (ctx,next)=>{
-            if(ctx.Request.Path.StartsWithSegments("/local"))
+            bool local = ctx.Request.Path.StartsWithSegments("/local");
+            if(local || HttpMethods.IsPost(ctx.Request.Method))
             {
-                if(ctx.Request.Headers["X-MoonLedger"]!="local-v1" ||
+                if((local && ctx.Request.Headers["X-MoonLedger"]!="local-v1") ||
                    (ctx.Request.Headers.TryGetValue("Sec-Fetch-Site",out var site) && site!="same-origin" && site!="none") ||
                    (ctx.Request.Headers.TryGetValue("Origin",out var origin) && origin!=$"{ctx.Request.Scheme}://{ctx.Request.Host}"))
                 { ctx.Response.StatusCode=403; return; }
@@ -160,13 +204,21 @@ static partial class LocalData
             $"document.querySelector('[data-profile]').textContent='副本 · {copy[7..]}';document.title='[副本 {copy[7..]}] '+document.title",
             "application/javascript"));
         MapPulls(app);
-        app.MapPost("/local/export",Export);
+        app.MapPost("/local/export",(NpgsqlDataSource db,CancellationToken ct)=>Export(db,ct));
         app.MapPost("/local/check",async (HttpContext ctx)=>{
             var (s,hash)=await Read(ctx);
             return new {hash,s.Format,s.CreatedUtc,s.Postgres,counts=s.Tables.ToDictionary(t=>t.Key,t=>t.Value.GetArrayLength())};
         });
-        app.MapGet("/local/copies",async (NpgsqlDataSource db)=>new {copy,names=copy==null?await Copies(db):Array.Empty<string>()});
+        app.MapGet("/local/copies",async (NpgsqlDataSource db)=>new {
+            copy,names=copy==null?await Copies(db):Array.Empty<string>(),
+            legacy=copy==null?await Copies(db,LegacyFormat):Array.Empty<string>()
+        });
         if(copy!=null) return;
+        app.MapPost("/local/legacy/{name}",async (string name,NpgsqlDataSource db,CancellationToken ct)=>{
+            var target = Target(name);
+            if (!(await Copies(db, LegacyFormat)).Contains(target)) throw new InputError("没有这个旧副本。",404);
+            return await Export(db,ct,target);
+        });
         app.MapPost("/local/restore/{name}",async (string name,HttpContext ctx,NpgsqlDataSource db)=>{
             string target=Target(name);
             var (s,hash)=await Read(ctx);
